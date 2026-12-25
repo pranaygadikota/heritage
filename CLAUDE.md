@@ -1,13 +1,13 @@
 # Heritage: notes for Claude
 
-Heritage helps heritage speakers (people who grew up hearing a family language and understand it, but freeze when speaking) actually talk. Three student cofounders are running a 3-week test of a Mandarin prototype; the decision on whether to build further is on January 17, 2027, and rests on two numbers: how many of ~20 testers come back 3+ times in a week, and how many pay.
+Heritage helps heritage speakers (people who grew up hearing a family language and understand it, but freeze when speaking) actually talk. Three student cofounders are running a 3-week test of a Mandarin prototype (with a Telugu version at `/telugu`); the decision on whether to build further is on January 17, 2027, and rests on two numbers: how many of ~20 testers come back 3+ times in a week, and how many pay.
 
 ## Layout
 
 - `site/`: static waitlist pages, no build step. Deployed to the Netlify project `joinheritage` (base directory `site`).
 - `app/`: the test app. Deployed to the Netlify project `heritage-app` (base directory `app`, publish `public`, functions `netlify/functions`; see `app/netlify.toml`).
-  - `app/public/index.html`: one file, plain HTML/CSS/JS, no framework or bundler. Screens: tester sign-in, conversation picker, talk, wrap-up. Uses the browser's own speech recognition (`zh-CN`) and speech synthesis. Stores words and sessions in `localStorage`.
-  - `app/netlify/functions/chat.mjs`: POST `/api/chat`. Checks the tester code against the `ACCESS_CODE` environment variable, builds the prompt server-side from the mission id, and calls Anthropic through Netlify AI Gateway (`ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are injected by Netlify; never hardcode them). Model is `MODEL` env var, default `claude-haiku-5-5`. Returns JSON: reply, pinyin, english, recast, swaps, fix, used_review.
+  - `app/public/index.html`: one file, plain HTML/CSS/JS, no framework or bundler. Screens: tester sign-in, conversation picker, talk, wrap-up. The language comes from the path (`/telugu` = Telugu, else Mandarin) via `LANGS`; each language keeps its own `localStorage` keys. Uses the browser's own speech recognition (`zh-CN`) and speech synthesis. Stores words and sessions in `localStorage`.
+  - `app/netlify/functions/chat.mjs`: POST `/api/chat`. Checks the tester code against the `ACCESS_CODE` environment variable, builds the prompt server-side from the mission id, and calls Anthropic through Netlify AI Gateway (`ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are injected by Netlify; never hardcode them). Prompts and missions per language live in `LANGS`. Model is `MODEL` env var, default `claude-haiku-5-5`. Returns JSON: reply, pinyin, english, recast, swaps, fix, used_review.
 
 ## Rules
 

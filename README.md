@@ -9,12 +9,12 @@ Team: Pranay (Telugu), Eddie (Mandarin), Luke.
 | Folder | What it is | Live at |
 |---|---|---|
 | `site/` | The waitlist landing pages (South Indian, Chinese, Filipino) | joinheritage.netlify.app |
-| `app/` | The Mandarin test app, installable on a phone's home screen | heritage-app.netlify.app |
+| `app/` | The test app, installable on a phone's home screen. Mandarin at `/`, Telugu at `/telugu` | heritage-app.netlify.app |
 
 Inside `app/`:
 
 - `public/index.html` is the whole app: screens, voice input, the word list. It saves each tester's words in their own browser.
-- `netlify/functions/chat.mjs` is the conversation engine. It holds the family-member prompts and the 9 conversations, and calls Claude through Netlify's AI Gateway, so there is no API key anywhere in this repo.
+- `netlify/functions/chat.mjs` is the conversation engine. It holds the family-member prompts and the 9 conversations for each language (`LANGS`), and calls Claude through Netlify's AI Gateway, so there is no API key anywhere in this repo.
 - Usage (sign-ups, conversations finished, share of Mandarin spoken) goes to the team Google Sheet, Visits tab, rows with `app` in the page column.
 
 ## How we work on it together
