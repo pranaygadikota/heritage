@@ -35,6 +35,20 @@ export default async (req) => {
       } catch { rec.body = clip(t, 300); }
       out.tries.push(rec);
       if (rec.mime) break;
+    } else if (step === "stt") {
+      const b = await req.json();
+      for (const sm of (u.searchParams.get("sm") || "gemini-flash-latest").split(",")) {
+        const r = await fetch(`${base}/v1beta/models/${sm}:generateContent`, { method: "POST", headers: H(k), body: JSON.stringify({
+          contents: [{ parts: [{ inline_data: { mime_type: b.mime, data: b.audio } }, { text: "Describe this audio in five words." }] }] }) });
+        out.tries.push({ label, sm, status: r.status, body: clip(await r.text(), 300) });
+      }
+      // OpenAI-style audio endpoints
+      const fd = new FormData(); fd.append("model", "gpt-4o-mini-transcribe"); fd.append("file", new Blob([Buffer.from(b.audio, "base64")], { type: b.mime }), "a.wav");
+      let r = await fetch(`${base}/v1/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${k}` }, body: fd });
+      out.tries.push({ label, ep: "openai transcribe", status: r.status, body: clip(await r.text(), 300) });
+      r = await fetch(`${base}/v1/audio/speech`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${k}` }, body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "coral", input: "ఎలా ఉన్నావు?" }) });
+      out.tries.push({ label, ep: "openai tts", status: r.status, type: r.headers.get("content-type"), body: clip(r.headers.get("content-type")?.includes("json") ? await r.text() : "(audio bytes)", 300) });
+      break;
     } else {
       const r = await fetch(`${base}/v1beta/models`, { headers: H(k) }); out.tries.push({ label, status: r.status, body: clip(await r.text(), 1500) });
     }
