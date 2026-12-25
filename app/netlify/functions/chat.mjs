@@ -107,7 +107,7 @@ export default async (req) => {
   let key = env("ANTHROPIC_API_KEY"), base = env("ANTHROPIC_BASE_URL"), via = "anthropic_vars";
   if (!key || !base) {
     const gk = env("NETLIFY_AI_GATEWAY_KEY"), gu = env("NETLIFY_AI_GATEWAY_BASE_URL") || env("NETLIFY_AI_GATEWAY_URL");
-    if (gk && gu) { key = gk; base = gu.replace(/\/$/, "") + "/anthropic"; via = "gateway_vars"; }
+    if (gk && gu) { key = gk; base = gu.replace(/\/$/, ""); via = "gateway_vars"; } // the gateway takes Anthropic calls at <url>/v1/messages
   }
   if (!key) {
     const seen = Object.keys(process.env).filter(k => /ANTHROPIC|AI_GATEWAY/.test(k));
