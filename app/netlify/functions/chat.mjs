@@ -101,8 +101,20 @@ export default async (req) => {
   const review = (Array.isArray(b.review) ? b.review : []).slice(0, 6).map(r => clip(r, 40));
   const last = clip(b.last, 500);
 
-  const key = process.env.ANTHROPIC_API_KEY, base = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "");
-  if (!key) return json({ error: "no_ai" }, 503);
+  // Netlify's AI Gateway injects these at function start. Read them both ways, and fall back to the
+  // gateway's own variables, which Netlify says are always set.
+  const env = k => { try { const v = globalThis.Netlify && Netlify.env.get(k); if (v) return v; } catch {} return process.env[k]; };
+  let key = env("ANTHROPIC_API_KEY"), base = env("ANTHROPIC_BASE_URL");
+  if (!key || !base) {
+    const gk = env("NETLIFY_AI_GATEWAY_KEY"), gu = env("NETLIFY_AI_GATEWAY_BASE_URL") || env("NETLIFY_AI_GATEWAY_URL");
+    if (gk && gu) { key = gk; base = gu.replace(/\/$/, "") + "/anthropic"; }
+  }
+  if (!key) {
+    const seen = Object.keys(process.env).filter(k => /ANTHROPIC|AI_GATEWAY/.test(k));
+    console.log("no_ai; AI variables present:", seen.join(",") || "none");
+    return json({ error: "no_ai", seen }, 503);
+  }
+  base = (base || "https://api.anthropic.com").replace(/\/$/, "");
 
   let r;
   try {
