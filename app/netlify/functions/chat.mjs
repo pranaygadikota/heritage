@@ -11,6 +11,7 @@ const MODEL = process.env.MODEL || "claude-haiku-5-5";
 const LANGS = {
   zh: {
     name: "Mandarin",
+    maxTokens: 1200,
     script: "Simplified Chinese characters",
     roman: "pinyin with tone marks",
     who: "from mainland China",
@@ -29,6 +30,7 @@ const LANGS = {
   },
   te: {
     name: "Telugu",
+    maxTokens: 2500,
     script: "Telugu script",
     roman: "simple romanized Telugu in English letters, the way people text it (for example: ela unnav?)",
     who: "from Andhra Pradesh or Telangana (parents now live in the US; grandparents usually still in India)",
@@ -107,7 +109,7 @@ export default async (req) => {
     r = await fetch(`${base}/v1/messages`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 800, system: system(L, m, review), messages: [{ role: "user", content: userPrompt(L, kind, m, turns, last) }] })
+      body: JSON.stringify({ model: MODEL, max_tokens: L.maxTokens || 1200, system: system(L, m, review), messages: [{ role: "user", content: userPrompt(L, kind, m, turns, last) }] })
     });
   } catch { return json({ error: "ai_failed" }, 502); }
   if (r.status === 429) return json({ error: "rate_limited" }, 429);
@@ -115,7 +117,7 @@ export default async (req) => {
   const data = await r.json();
   const text = (data.content || []).map(c => c.text || "").join("");
   const out = parse(text);
-  if (!out) return json({ error: "bad_json" }, 502);
+  if (!out) { console.log("bad_json", b.lang, data.stop_reason, clip(text, 300)); return json({ error: "bad_json" }, 502); }
   return json({ ok: true, data: out });
 };
 
