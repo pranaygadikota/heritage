@@ -85,10 +85,37 @@ function parse(text) {
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
 
+// TEMPORARY: checks how this function can reach the AI. Remove once the AI works again.
+async function diag() {
+  const env = k => { try { const v = globalThis.Netlify && Netlify.env.get(k); if (v) return v; } catch {} return process.env[k]; };
+  const names = [...new Set([...Object.keys(process.env)])].filter(k => /ANTHROPIC|AI_GATEWAY|NETLIFY_AI/.test(k));
+  const urls = {}; for (const k of names) if (/URL/.test(k)) urls[k] = env(k);
+  const body = JSON.stringify({ model: MODEL, max_tokens: 5, messages: [{ role: "user", content: "hi" }] });
+  const tries = [];
+  const attempt = async (label, url, key, auth) => {
+    if (!url || !key) return tries.push({ label, skipped: true });
+    const h = { "content-type": "application/json", "anthropic-version": "2023-06-01" };
+    if (auth !== "bearer") h["x-api-key"] = key; if (auth !== "xkey") h["authorization"] = `Bearer ${key}`;
+    try { const r = await fetch(url, { method: "POST", headers: h, body }); tries.push({ label, url, status: r.status, body: clip(await r.text(), 220) }); }
+    catch (e) { tries.push({ label, url, error: String(e).slice(0, 120) }); }
+  };
+  const ab = env("ANTHROPIC_BASE_URL"), ak = env("ANTHROPIC_API_KEY");
+  const gb = env("NETLIFY_AI_GATEWAY_BASE_URL") || env("NETLIFY_AI_GATEWAY_URL"), gk = env("NETLIFY_AI_GATEWAY_KEY");
+  await attempt("anthropic_vars", ab && ab.replace(/\/$/, "") + "/v1/messages", ak, "xkey");
+  if (gb) {
+    const g = gb.replace(/\/$/, "");
+    await attempt("gw /anthropic/v1/messages bearer", g + "/anthropic/v1/messages", gk, "bearer");
+    await attempt("gw /anthropic/v1/messages xkey", g + "/anthropic/v1/messages", gk, "xkey");
+    await attempt("gw /v1/messages both", g + "/v1/messages", gk, "both");
+  }
+  return { model: MODEL, names, urls, netlifyEnv: !!globalThis.Netlify, tries };
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b;
   try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  if (b.kind === "diag" && b.diag === "hx-2612") return json(await diag());
   if (!ACCESS_CODE) return json({ error: "no_code_set" }, 503);
   if (String(b.code || "").trim().toLowerCase() !== ACCESS_CODE) return json({ error: "bad_code" }, 401);
   if (b.kind === "check") return json({ ok: true });
