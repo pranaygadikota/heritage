@@ -1,8 +1,15 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+  # Skip the build (and its 15 credits) when nothing in app/ changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[[redirects]]
+  from = "/telugu"
+  to = "/index.html"
+  status = 200
 
 [[headers]]
-  for = "/manifest.webmanifest"
+  for = "/*.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"

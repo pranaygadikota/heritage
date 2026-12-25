@@ -8,14 +8,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Heritage">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest" id="mf">
+<script>if (location.pathname.startsWith("/telugu")) document.getElementById("mf").href = "/manifest-te.webmanifest";</script>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.png">
 <title>Heritage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131013);--ink:light-dark(#1b1714,#f4efe9);--mute:light-dark(#5d5650,#b9b0a7);--line:light-dark(#ebe4dd,#2e2830);--soft:light-dark(#f8f3ee,#1d181d);--dom:#b3121f;--dom2:#7e0b14;--sup:#ffd28a;--acc:light-dark(#00856a,#2fc79e);--hl:light-dark(#ffe7b3,#5a4318);--on:#fff7ee;--zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131013);--ink:light-dark(#1b1714,#f4efe9);--mute:light-dark(#5d5650,#b9b0a7);--line:light-dark(#ebe4dd,#2e2830);--soft:light-dark(#f8f3ee,#1d181d);--dom:#b3121f;--dom2:#7e0b14;--sup:#ffd28a;--acc:light-dark(#00856a,#2fc79e);--hl:light-dark(#ffe7b3,#5a4318);--on:#fff7ee;--zh:"Noto Sans SC","Noto Sans Telugu","PingFang SC","Microsoft YaHei",sans-serif}
+body[data-lang=te]{--dom:#6b1028;--dom2:#4a0a1b;--sup:#f6a313}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -42,7 +44,7 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 </style>
 <header class="app">
   <span class="mark"><svg class="logo" viewBox="0 0 1080 1080" aria-hidden="true"><circle cx="540" cy="540" r="540" fill="#f6a313"/><g transform="translate(0,-80)"><ellipse cx="540" cy="860" rx="190" ry="26" fill="#d98a0a"></ellipse><circle cx="540" cy="620" r="230" fill="#fff7ee"></circle><ellipse cx="470" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><ellipse cx="610" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><circle cx="415" cy="665" r="26" fill="#ff9a7a"></circle><circle cx="665" cy="665" r="26" fill="#ff9a7a"></circle><ellipse cx="540" cy="690" rx="24" ry="20" fill="#6b1028"></ellipse><path d="M745 395 C768 432 780 455 780 472 A35 35 0 0 1 710 472 C710 455 722 432 745 395 Z" fill="#6fc0ee"></path></g><rect x="285" y="205" width="216" height="135" rx="56" fill="#6b1028"></rect><path d="M357 333 L341 390 L420 336 Z" fill="#6b1028"></path><circle cx="336" cy="272" r="14" fill="#fff7ee"></circle><circle cx="381" cy="272" r="14" fill="#fff7ee"></circle><circle cx="426" cy="272" r="14" fill="#fff7ee"></circle></svg>Heritage</span>
-  <span class="pill">Mandarin</span>
+  <span class="pill" id="langPill">Mandarin</span>
 </header>
 
 
@@ -58,7 +60,7 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 #gateMsg{min-height:22px;font-size:15px;color:#ffe9e0}
 </style>
 <main id="gate" hidden>
-  <h1>Talk to your family in Mandarin.</h1>
+  <h1 id="gateH">Talk to your family in Mandarin.</h1>
   <p>Heritage is in early testing. Enter your first name and the tester code you were sent.</p>
   <form id="gateForm">
     <label for="gName">First name<input id="gName" autocomplete="given-name" maxlength="30" required></label>
@@ -108,13 +110,13 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 <main id="home">
   <section class="hero">
     <div>
-      <h1>Talk to your family in Mandarin.</h1>
-      <p>You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Mandarin.</p>
+      <h1 id="heroH">Talk to your family in Mandarin.</h1>
+      <p id="heroP">You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Mandarin.</p>
     </div>
     <div class="demo" aria-label="Example of how it works">
       <div class="lbl">Example</div>
-      <div class="b">我今天有一个 <mark>economics exam</mark>，但是我觉得我没有准备好。</div>
-      <div class="swap"><s>economics exam</s><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>经济学考试</b><span>jīngjìxué kǎoshì</span></div>
+      <div class="b" id="demoB">我今天有一个 <mark>economics exam</mark>，但是我觉得我没有准备好。</div>
+      <div class="swap" id="demoS"><s>economics exam</s><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>经济学考试</b><span>jīngjìxué kǎoshì</span></div>
     </div>
   </section>
   <div id="capNote" class="note" hidden></div>
@@ -244,7 +246,11 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 <script>
 {
 const $ = id => document.getElementById(id);
-const LANG = { name: "Mandarin", code: "zh-CN" };
+const LANGS = {
+  zh: { id: "zh", name: "Mandarin", code: "zh-CN", roman: "Pinyin", re: /[\u3400-\u9fff]/g, perWord: 1.6, keys: "h_" },
+  te: { id: "te", name: "Telugu", code: "te-IN", roman: "Romanized", re: /[\u0c00-\u0c7f]/g, perWord: 4, keys: "h_te_" }
+};
+const LANG = location.pathname.startsWith("/telugu") ? LANGS.te : LANGS.zh;
 const SHEET = "https://script.google.com/macros/s/AKfycbw7JUF_Itrvv0IWLa_KlM6KGSWY7AFhlvbYwZDrZdr3gGOu-zOCqGd3eYs5-bM7O8VVbw/exec";
 const ICON = {
   play: '<svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
@@ -265,15 +271,30 @@ const TOPICS = [
     { id: "phone", title: "Help Grandpa with his phone", role: "Grandpa", roleZh: "爷爷", setup: "He can't find the photos you sent on WeChat and wants you to walk him through it." },
     { id: "cny", title: "Plan Lunar New Year dinner", role: "Mom", roleZh: "妈妈", setup: "Decide who is coming, what to cook, and what you'll bring or help with." } ] }
 ];
+const TOPICS_TE = [
+  { name: "Family", zh: "కుటుంబం", missions: [
+    { id: "major", title: "Explain your major to Amma", role: "Amma", roleZh: "అమ్మ", setup: "She wants to know what you study, why you picked it, and what job it leads to." },
+    { id: "ammamma", title: "Ammamma calls on WhatsApp", role: "Ammamma", roleZh: "అమ్మమ్మ", setup: "She video-calls from India to ask about food, studies, and when you'll visit." },
+    { id: "nanna", title: "Tell Nanna you're coming home", role: "Nanna", roleZh: "నాన్న", setup: "Plan when you land, who picks you up, and what you want to eat first." } ] },
+  { name: "School and work", zh: "చదువు, ఉద్యోగం", missions: [
+    { id: "wedding", title: "An aunty corners you at a wedding", role: "Aunty", roleZh: "ఆంటీ", setup: "She asks about your grades, your job plans, and when you're getting married." },
+    { id: "intern", title: "Tell Babai about your internship", role: "Babai", roleZh: "బాబాయ్", setup: "He wants to know what the job is, what you do all day, and whether it pays well." },
+    { id: "stress", title: "Explain why you're stressed", role: "Amma", roleZh: "అమ్మ", setup: "Finals are coming, she noticed you sound tired, and she wants to help." } ] },
+  { name: "Everyday life", zh: "రోజువారీ జీవితం", missions: [
+    { id: "pappu", title: "Ask Amma how to make pappu", role: "Amma", roleZh: "అమ్మ", setup: "You're cooking alone at college and call her to walk you through it, step by step." },
+    { id: "thatha", title: "Help Thatha with his phone", role: "Thatha", roleZh: "తాతయ్య", setup: "He can't find the photos you sent on WhatsApp and wants you to walk him through it." },
+    { id: "sankranti", title: "Plan Sankranti at home", role: "Amma", roleZh: "అమ్మ", setup: "Decide who is coming, what to cook, and whether you'll help with the muggulu." } ] }
+];
+if (LANG.id === "te") TOPICS.splice(0, TOPICS.length, ...TOPICS_TE);
 const MISSIONS = TOPICS.flatMap(t => t.missions);
 
 // ---------- this browser's storage ----------
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let ME = LS.get("h_me", null);                 // { name, code, vid }
-let WORDS = LS.get("h_words", []), SESS = LS.get("h_sess", []);
-let S = LS.get("h_live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
+let WORDS = LS.get(LANG.keys + "words", []), SESS = LS.get(LANG.keys + "sess", []);
+let S = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
 let busy = false;
-const saveLive = () => LS.set("h_live", S);
+const saveLive = () => LS.set(LANG.keys + "live", S);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mission = () => MISSIONS.find(m => m.id === S.mid);
@@ -286,7 +307,7 @@ const standalone = () => matchMedia("(display-mode: standalone)").matches || nav
 // ---------- usage log to the team's Google Sheet (Visits tab) ----------
 function log(event, extra) {
   if (!ME || !/netlify\.app$|heritage/.test(location.hostname)) return;
-  const data = { type: "visit", page: "app", source: event, campaign: extra || "", referrer: standalone() ? "home-screen" : "browser",
+  const data = { type: "visit", page: LANG.id === "te" ? "app-telugu" : "app", source: event, campaign: extra || "", referrer: standalone() ? "home-screen" : "browser",
     visitor: `${ME.name} · ${ME.vid}`, returning: SESS.length ? "yes" : "no", device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop" };
   try { fetch(SHEET, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(data) }).catch(() => {}); } catch (e) {}
 }
@@ -300,7 +321,7 @@ async function api(body) {
   if (!r.ok || !j || !j.ok) throw { code: (j && j.error) || "ai_failed" };
   return j.data;
 }
-const ask = (kind, last) => api({ kind, mid: S.mid, last,
+const ask = (kind, last) => api({ kind, lang: LANG.id, mid: S.mid, last,
   turns: S.turns.filter(t => t.who !== "sys").map(t => ({ who: t.who, text: t.who === "ai" ? t.zh : t.text })),
   review: dueWords().map(w => `${w.zh} (${w.en})`) });
 function errText(e) {
@@ -360,8 +381,10 @@ function say(text, force) {
     const ss = window.speechSynthesis; if (!ss) return;
     ss.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = LANG.code; u.rate = 0.95;
-    const vs = ss.getVoices(), v = vs.find(v => /^zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang));
+    const base = LANG.code.split("-")[0], vs = ss.getVoices();
+    const v = vs.find(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase()) || vs.find(v => v.lang.toLowerCase().startsWith(base));
     if (v) u.voice = v;
+    else if (LANG.id === "te") { if (!S.noVoiceNote) { S.noVoiceNote = true; S.turns.push({ who: "sys", text: "This phone doesn't have a Telugu voice, so replies show as text only. Tap Romanized to read along." }); renderLog(); } return; }
     ss.speak(u);
   } catch (e) {}
 }
@@ -391,7 +414,7 @@ function renderLog() {
       const back = (t.sw && t.sw.length) || t.recast || t.fix;
       return `<div class="msg me">${markEnglish(t.text)}</div>` + (back ? `<div class="back">
         ${(t.sw || []).map(swapHTML).join("")}
-        ${t.recast ? `<div class="zl">${esc(t.recast)}</div><div class="py">${esc(t.rpy)}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in Mandarin</button>` : ""}
+        ${t.recast ? `<div class="zl">${esc(t.recast)}</div><div class="py">${esc(t.rpy)}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button>` : ""}
         ${t.fix ? `<div class="fix">${esc(t.fix)}</div>` : ""}</div>` : "");
     }
     return `<div class="sys">${esc(t.text)}</div>`;
@@ -478,16 +501,16 @@ function micClick() {
 }
 
 // ---------- wrap ----------
-function mandarinShare() {
+function langShare() {
   let zh = 0, en = 0;
-  for (const t of S.turns) if (t.who === "me") { zh += (t.text.match(/[\u3400-\u9fff]/g) || []).length / 1.6; en += (t.text.match(/[A-Za-z]+/g) || []).length; }
+  for (const t of S.turns) if (t.who === "me") { zh += (t.text.match(LANG.re) || []).length / LANG.perWord; en += (t.text.match(/[A-Za-z]+/g) || []).length; }
   return zh + en ? Math.round(100 * zh / (zh + en)) : 0;
 }
 function finish() {
   stopSay(); if (listening && rec) { const r = rec; rec = null; micUI(false); try { r.abort(); } catch (e) {} }
   const spoke = S.turns.filter(t => t.who === "me").length;
   if (!spoke) { show("home"); return; }
-  const pct = mandarinShare(), today = dayKey(new Date());
+  const pct = langShare(), today = dayKey(new Date());
   let fresh = 0;
   for (const s of S.swaps) {
     const id = hash(s.zh), i = WORDS.findIndex(w => w.id === id), old = WORDS[i];
@@ -496,16 +519,16 @@ function finish() {
     if (i >= 0) WORDS[i] = w; else WORDS.push(w);
   }
   for (const z of S.back) { const w = WORDS.find(x => x.zh === z); if (w) { w.said = true; w.saidOn = today; } }
-  log("done", `${S.mid} | ${spoke} turns | ${pct}% Mandarin | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
+  log("done", `${S.mid} | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
   SESS.push({ id: "s" + Date.now(), at: Date.now(), day: today, mission: S.mid, turns: spoke, share: pct, swaps: S.swaps.length, back: S.back.length });
-  LS.set("h_words", WORDS); LS.set("h_sess", SESS);
+  LS.set(LANG.keys + "words", WORDS); LS.set(LANG.keys + "sess", SESS);
 
   const m = mission();
-  $("wTitle").textContent = pct >= 85 ? "That was almost all Mandarin." : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
+  $("wTitle").textContent = pct >= 85 ? `That was almost all ${LANG.name}.` : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
   $("wSub").textContent = `${m.title}: you spoke ${spoke} time${spoke === 1 ? "" : "s"}${fresh ? ` and picked up ${fresh} new word${fresh === 1 ? "" : "s"}` : ""}.`;
-  $("wShare").textContent = `About ${pct}% Mandarin`;
+  $("wShare").textContent = `About ${pct}% ${LANG.name}`;
   $("wBar").style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { $("wBar").style.width = pct + "%"; }));
-  $("wSwapsH").textContent = S.swaps.length ? "Your English words, in Mandarin" : "You didn't need any English this time";
+  $("wSwapsH").textContent = S.swaps.length ? `Your English words, in ${LANG.name}` : "You didn't need any English this time";
   $("wSwapsSub").hidden = !S.swaps.length;
   $("wSwaps").innerHTML = S.swaps.map((s, i) => `<li><div class="t"><div class="from">You said <s>${esc(s.en)}</s></div><div class="zl">${esc(s.zh)}</div><div class="py">${esc(s.py)}</div></div><button class="mini" data-ws="${i}">${ICON.play}Hear it</button></li>`).join("");
   $("wBackH").hidden = !S.back.length;
@@ -548,6 +571,18 @@ $("home2").addEventListener("click", () => show("home"));
 for (const [id, key] of [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]]) {
   $(id).setAttribute("aria-pressed", S[key]);
   $(id).addEventListener("click", () => { S[key] = !S[key]; $(id).setAttribute("aria-pressed", S[key]); if (key === "voice" && !S.voice) stopSay(); renderLog(); saveLive(); });
+}
+
+// ---------- language text ----------
+if (LANG.id === "te") {
+  document.body.dataset.lang = "te";
+  $("langPill").textContent = "Telugu";
+  $("gateH").textContent = $("heroH").textContent = "Talk to your family in Telugu.";
+  $("heroP").textContent = "You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Telugu.";
+  $("demoB").innerHTML = 'అమ్మా, రేపు exam ఉంది, I\'m <mark>so nervous</mark>.';
+  $("demoS").innerHTML = '<s>so nervous</s>' + ICON.arrow + '<b>చాలా భయంగా ఉంది</b><span>chaala bhayanga undi</span>';
+  $("tPy").textContent = "Romanized";
+  $("wSwapsH").textContent = "Your English words, in Telugu";
 }
 
 // ---------- start ----------
