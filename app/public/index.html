@@ -389,6 +389,8 @@ function say(text, force) {
   } catch (e) {}
 }
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+// iPhones only allow speech after a tap, so unlock it on the first one.
+document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
 
 // ---------- talk ----------
 function setHeader() { const m = mission(); if (!m) return; $("tTitle").textContent = m.title; $("tRole").textContent = `With ${m.role} · ${m.roleZh}`; }
@@ -493,7 +495,9 @@ function micClick() {
   rec.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
       rec = null; micUI(false); $("live").textContent = "";
-      noVoice(e.error === "audio-capture" ? "Heritage couldn't find a microphone. You can type instead." : "Microphone access is off. Allow it in your browser settings, or type for now.");
+      noVoice(e.error === "audio-capture" ? "Heritage couldn't find a microphone. You can type instead."
+        : e.error === "service-not-allowed" ? `This browser can't turn ${LANG.name} speech into text yet. On iPhone, check that Siri and Dictation are on in Settings. You can type for now.`
+        : "Microphone access is off. In Safari, tap the page menu next to the address, then Website Settings, then set Microphone to Allow. Or type for now.");
     }
   };
   rec.onend = () => { if (!rec) return; micUI(false); rec = null; const t = (fin || $("live").textContent).trim(); $("live").textContent = ""; if (t) send(t); };
