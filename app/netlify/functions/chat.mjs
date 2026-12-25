@@ -104,10 +104,10 @@ export default async (req) => {
   // Netlify's AI Gateway injects these at function start. Read them both ways, and fall back to the
   // gateway's own variables, which Netlify says are always set.
   const env = k => { try { const v = globalThis.Netlify && Netlify.env.get(k); if (v) return v; } catch {} return process.env[k]; };
-  let key = env("ANTHROPIC_API_KEY"), base = env("ANTHROPIC_BASE_URL");
+  let key = env("ANTHROPIC_API_KEY"), base = env("ANTHROPIC_BASE_URL"), via = "anthropic_vars";
   if (!key || !base) {
     const gk = env("NETLIFY_AI_GATEWAY_KEY"), gu = env("NETLIFY_AI_GATEWAY_BASE_URL") || env("NETLIFY_AI_GATEWAY_URL");
-    if (gk && gu) { key = gk; base = gu.replace(/\/$/, "") + "/anthropic"; }
+    if (gk && gu) { key = gk; base = gu.replace(/\/$/, "") + "/anthropic"; via = "gateway_vars"; }
   }
   if (!key) {
     const seen = Object.keys(process.env).filter(k => /ANTHROPIC|AI_GATEWAY/.test(k));
@@ -120,12 +120,12 @@ export default async (req) => {
   try {
     r = await fetch(`${base}/v1/messages`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-api-key": key, "authorization": `Bearer ${key}`, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ model: MODEL, max_tokens: L.maxTokens || 1200, system: system(L, m, review), messages: [{ role: "user", content: userPrompt(L, kind, m, turns, last) }] })
     });
   } catch { return json({ error: "ai_failed" }, 502); }
   if (r.status === 429) return json({ error: "rate_limited" }, 429);
-  if (!r.ok) { let detail = ""; try { detail = clip(await r.text(), 300); } catch {} console.log("AI error", r.status, detail); return json({ error: "ai_failed", status: r.status }, 502); }
+  if (!r.ok) { let detail = ""; try { detail = clip(await r.text(), 300); } catch {} console.log("AI error", r.status, via, `${base}/v1/messages`, MODEL, detail); return json({ error: "ai_failed", status: r.status }, 502); }
   const data = await r.json();
   const text = (data.content || []).map(c => c.text || "").join("");
   const out = parse(text);
