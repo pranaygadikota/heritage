@@ -272,6 +272,9 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .lrow b{font-size:var(--t-b)}
 .lrow .pv{font:500 var(--t-m)/1.4 var(--zh);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow:disabled b{color:var(--mute)}
+/* Telugu: stacked letters (the second m in అమ్మ, the k in అక్క) hang well below the line. Give every piece of Telugu text room so nothing is cut off. */
+body[data-lang=te] :is(.lrow .pv,.zl,.big,.py,.note,.qopt,.swap b,.swap>span,.feat .who b,.conv .w b,.scene b,.fb b,.recast,.me,.nav .who span){line-height:1.75}
+body[data-lang=te] .lrow .pv{padding-bottom:2px}
 .lrow>svg{color:var(--mute);width:20px;height:20px}
 /* lesson screen */
 .lcard{display:grid;justify-items:center;gap:var(--s1);padding:var(--s7) var(--s5);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--sh-2);text-align:center;animation:pop var(--med) var(--ease)}
