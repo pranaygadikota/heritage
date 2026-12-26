@@ -1328,15 +1328,52 @@ function renderInstall() {
 }
 
 // ---------- voice out (the phone's own Mandarin voice) ----------
-function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
+function stopSay() { sayToken++; try { PLAYER.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 // Who is talking decides the voice: dads, uncles and grandpas get a male voice (or a lower pitch
 // when the phone only has one voice), grandparents talk a little slower.
 const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha|Anna)$/;
 const OLD_ROLES = /^(Grandma|Grandpa|Ammamma|Thatha)$/;
 const MALE_VOICE = /\b(male|man|li-?mu|kangkang|yunxi|yunyang|yunjian|mohan|ravi|hemant|prabhat|aaron|daniel|fred)\b/i;
 const FEMALE_VOICE = /\b(female|woman|ting-?ting|yu-?shu|mei-?jia|sin-?ji|xiaoxiao|huihui|yaoyao|shruti|lekha|samantha|karen|victoria)\b/i;
+// Replies are spoken by Google's voices through our server, so dads sound like dads and Telugu
+// works on iPhones. If that's not available, fall back to the phone's own voice.
+const PLAYER = new Audio(); PLAYER.preload = "auto";
+let CLOUD_TTS = true, sayToken = 0;
+const TTS_CACHE = new Map();
+function silentWav() {
+  const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+  const u8 = new Uint8Array(b); let s = ""; for (const x of u8) s += String.fromCharCode(x); return "data:audio/wav;base64," + btoa(s);
+}
+function voiceKind(who) { return who && MALE_ROLES.test(who) ? "m" : "f"; }
+async function cloudSay(text, who, token) {
+  const k = LANG.id + "|" + voiceKind(who) + "|" + (who && OLD_ROLES.test(who) ? "o" : "") + "|" + text;
+  let audio = TTS_CACHE.get(k);
+  if (!audio) {
+    const out = await api({ kind: "tts", lang: LANG.id, text, who: who || "" });
+    audio = out && out.audio; if (!audio) throw { code: "ai_failed" };
+    if (TTS_CACHE.size > 60) TTS_CACHE.delete(TTS_CACHE.keys().next().value);
+    TTS_CACHE.set(k, audio);
+  }
+  if (token !== sayToken) return; // something else started playing meanwhile
+  PLAYER.src = "data:audio/mpeg;base64," + audio;
+  await PLAYER.play();
+}
 function say(text, force, who) {
   if (!text || (!S.voice && !force)) return;
+  stopSay();
+  const token = ++sayToken;
+  if (CLOUD_TTS) {
+    cloudSay(text, who, token).catch(e => {
+      if (e && (e.code === "no_tts" || e.code === "bad_code")) CLOUD_TTS = false;
+      if (token === sayToken && !(e && e.name === "NotAllowedError")) localSay(text, who);
+    });
+    return;
+  }
+  localSay(text, who);
+}
+function localSay(text, who) {
   try {
     const ss = window.speechSynthesis; if (!ss) return;
     ss.cancel();
@@ -1344,17 +1381,13 @@ function say(text, force, who) {
     const base = LANG.code.split("-")[0], all = ss.getVoices();
     let vs = all.filter(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase());
     if (!vs.length) vs = all.filter(v => v.lang.toLowerCase().startsWith(base));
-    if (!vs.length) {
-      if (LANG.id === "te") { if (!S.noVoiceNote) { S.noVoiceNote = true; S.turns.push({ who: "sys", text: "This phone doesn't have a Telugu voice, so replies show as text only." }); renderLog(); } return; }
-    } else {
-      const male = who && MALE_ROLES.test(who);
-      const want = who ? (male ? MALE_VOICE : FEMALE_VOICE) : null;
-      const pick = (want && vs.find(v => want.test(v.name) && !(male ? FEMALE_VOICE : MALE_VOICE).test(v.name))) || vs[0];
-      u.voice = pick;
-      // only one kind of voice on this phone: shift the pitch so dads don't sound like moms
-      if (who && !(want && want.test(pick.name))) u.pitch = male ? 0.7 : 1.1;
-      if (who && OLD_ROLES.test(who)) u.rate = 0.85;
-    }
+    if (!vs.length) return;
+    const male = who && MALE_ROLES.test(who);
+    const want = who ? (male ? MALE_VOICE : FEMALE_VOICE) : null;
+    const pick = (want && vs.find(v => want.test(v.name) && !(male ? FEMALE_VOICE : MALE_VOICE).test(v.name))) || vs[0];
+    u.voice = pick;
+    if (who && !(want && want.test(pick.name))) u.pitch = male ? 0.7 : 1.1;
+    if (who && OLD_ROLES.test(who)) u.rate = 0.85;
     ss.speak(u);
   } catch (e) {}
 }
@@ -1365,11 +1398,11 @@ function langVoices() {
     const vs = all.filter(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase());
     return vs.length ? vs : all.filter(v => v.lang.toLowerCase().startsWith(base)); } catch (e) { return []; }
 }
-const hasVoice = () => langVoices().length > 0;
+const hasVoice = () => CLOUD_TTS || langVoices().length > 0;
 const sayWord = text => { if (hasVoice()) say(text, true); };
 try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { const t = TABS.find(x => x.id === S.screen) || PAGES[S.screen]; if (t && t.render) t.render(); if (S.screen === "cards") renderCards(); if (typeof renderLesson === "function" && S.screen === "lesson") renderLesson(); }); } catch (e) {}
 // iPhones only allow speech after a tap, so unlock it on the first one.
-document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
+document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { PLAYER.src = silentWav(); PLAYER.play().catch(() => {}); } catch (e) {} try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
 
 // ---------- talk ----------
 function setHeader() {
