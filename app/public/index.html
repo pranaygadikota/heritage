@@ -248,7 +248,7 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 const $ = id => document.getElementById(id);
 const LANGS = {
   zh: { id: "zh", name: "Mandarin", code: "zh-CN", roman: "Pinyin", re: /[\u3400-\u9fff]/g, perWord: 1.6, keys: "h_" },
-  te: { id: "te", name: "Telugu", code: "te-IN", roman: "Romanized", re: /[\u0c00-\u0c7f]/g, perWord: 4, keys: "h_te_", serverSTT: true }
+  te: { id: "te", name: "Telugu", code: "te-IN", roman: "Romanized", re: /[\u0c00-\u0c7f]/g, perWord: 4, keys: "h_te_", serverSTT: true, romanFirst: true }
 };
 const LANG = location.pathname.startsWith("/telugu") ? LANGS.te : LANGS.zh;
 const SHEET = "https://script.google.com/macros/s/AKfycbw7JUF_Itrvv0IWLa_KlM6KGSWY7AFhlvbYwZDrZdr3gGOu-zOCqGd3eYs5-bM7O8VVbw/exec";
@@ -300,7 +300,11 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const mission = () => MISSIONS.find(m => m.id === S.mid);
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return "w" + h.toString(36); };
 const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const swapHTML = s => `<span class="swap"><s>${esc(s.en)}</s>${ICON.arrow}<b>${esc(s.zh)}</b><span>${esc(s.py)}</span></span>`;
+// Most Telugu heritage speakers can't read Telugu script, so Telugu shows romanized first.
+const RF = !!LANG.romanFirst;
+const mainOf = (script, roman) => RF ? (roman || script) : script;
+const subOf = (script, roman) => RF ? script : roman;
+const swapHTML = s => `<span class="swap"><s>${esc(s.en)}</s>${ICON.arrow}<b>${esc(mainOf(s.zh, s.py))}</b><span>${esc(subOf(s.zh, s.py))}</span></span>`;
 const dueWords = () => WORDS.filter(w => !w.said).sort((a, b) => (b.added || "").localeCompare(a.added || "")).slice(0, 6);
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
@@ -345,7 +349,7 @@ function renderHome() {
   $("topics").innerHTML = TOPICS.map(t => `<section><h2>${esc(t.name)} <span>${esc(t.zh)}</span></h2><ul>
     ${t.missions.map(m => `<li><button class="mission" data-m="${m.id}"><strong>${esc(m.title)}</strong><small>${esc(m.setup)}</small><em>${esc(m.roleZh)}</em></button></li>`).join("")}</ul></section>`).join("");
   const due = dueWords();
-  $("dueWords").innerHTML = due.map(w => `<span class="chip"><b>${esc(w.zh)}</b>${esc(w.en)}</span>`).join("");
+  $("dueWords").innerHTML = due.map(w => `<span class="chip"><b>${esc(mainOf(w.zh, w.py))}</b>${esc(w.en)}</span>`).join("");
   $("dueText").textContent = due.length
     ? "Your family member will slip these into your next conversation. Try saying them yourself."
     : "Every English word you use lands here. Next time, your family member slips it into the conversation so you can try saying it yourself.";
@@ -375,16 +379,32 @@ function renderInstall() {
 
 // ---------- voice out (the phone's own Mandarin voice) ----------
 function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
-function say(text, force) {
+// Who is talking decides the voice: dads, uncles and grandpas get a male voice (or a lower pitch
+// when the phone only has one voice), grandparents talk a little slower.
+const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha)$/;
+const OLD_ROLES = /^(Grandma|Grandpa|Ammamma|Thatha)$/;
+const MALE_VOICE = /\b(male|man|li-?mu|kangkang|yunxi|yunyang|yunjian|mohan|ravi|hemant|prabhat|aaron|daniel|fred)\b/i;
+const FEMALE_VOICE = /\b(female|woman|ting-?ting|yu-?shu|mei-?jia|sin-?ji|xiaoxiao|huihui|yaoyao|shruti|lekha|samantha|karen|victoria)\b/i;
+function say(text, force, who) {
   if (!text || (!S.voice && !force)) return;
   try {
     const ss = window.speechSynthesis; if (!ss) return;
     ss.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = LANG.code; u.rate = 0.95;
-    const base = LANG.code.split("-")[0], vs = ss.getVoices();
-    const v = vs.find(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase()) || vs.find(v => v.lang.toLowerCase().startsWith(base));
-    if (v) u.voice = v;
-    else if (LANG.id === "te") { if (!S.noVoiceNote) { S.noVoiceNote = true; S.turns.push({ who: "sys", text: "This phone doesn't have a Telugu voice, so replies show as text only. Tap Romanized to read along." }); renderLog(); } return; }
+    const base = LANG.code.split("-")[0], all = ss.getVoices();
+    let vs = all.filter(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase());
+    if (!vs.length) vs = all.filter(v => v.lang.toLowerCase().startsWith(base));
+    if (!vs.length) {
+      if (LANG.id === "te") { if (!S.noVoiceNote) { S.noVoiceNote = true; S.turns.push({ who: "sys", text: "This phone doesn't have a Telugu voice, so replies show as text only." }); renderLog(); } return; }
+    } else {
+      const male = who && MALE_ROLES.test(who);
+      const want = who ? (male ? MALE_VOICE : FEMALE_VOICE) : null;
+      const pick = (want && vs.find(v => want.test(v.name) && !(male ? FEMALE_VOICE : MALE_VOICE).test(v.name))) || vs[0];
+      u.voice = pick;
+      // only one kind of voice on this phone: shift the pitch so dads don't sound like moms
+      if (who && !(want && want.test(pick.name))) u.pitch = male ? 0.7 : 1.1;
+      if (who && OLD_ROLES.test(who)) u.rate = 0.85;
+    }
     ss.speak(u);
   } catch (e) {}
 }
@@ -407,8 +427,8 @@ function renderLog() {
   box.innerHTML = S.turns.map((t, i) => {
     if (t.who === "ai") {
       const peek = t.peek && !(S.showPy && S.showEn);
-      return `<div class="msg ai"><div class="line">${esc(t.zh)}</div>
-        ${S.showPy || peek ? `<div class="py">${esc(t.py)}</div>` : ""}
+      return `<div class="msg ai"><div class="line">${esc(mainOf(t.zh, t.py))}</div>
+        ${S.showPy || peek ? `<div class="py">${esc(subOf(t.zh, t.py))}</div>` : ""}
         ${S.showEn || peek ? `<div class="en">${esc(t.en)}</div>` : ""}
         <div class="row"><button class="mini" data-say="${i}">${ICON.play}Play</button>${S.showPy && S.showEn ? "" : `<button class="mini" data-peek="${i}">${t.peek ? "Hide" : "What did they say?"}</button>`}</div></div>`;
     }
@@ -416,7 +436,7 @@ function renderLog() {
       const back = (t.sw && t.sw.length) || t.recast || t.fix;
       return `<div class="msg me">${markEnglish(t.text)}</div>` + (back ? `<div class="back">
         ${(t.sw || []).map(swapHTML).join("")}
-        ${t.recast ? `<div class="zl">${esc(t.recast)}</div><div class="py">${esc(t.rpy)}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button>` : ""}
+        ${t.recast ? `<div class="zl">${esc(mainOf(t.recast, t.rpy))}</div><div class="py">${esc(subOf(t.recast, t.rpy))}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button>` : ""}
         ${t.fix ? `<div class="fix">${esc(t.fix)}</div>` : ""}</div>` : "");
     }
     return `<div class="sys">${esc(t.text)}</div>`;
@@ -443,7 +463,7 @@ async function aiTurn(kind, last) {
     const t = { who: "ai", zh: String(r.reply || "…"), py: String(r.pinyin || ""), en: String(r.english || "") };
     S.turns.push(t);
     busy = false; renderLog(); setControls(); saveLive();
-    say(t.zh);
+    say(t.zh, false, mission()?.role);
   } catch (e) {
     busy = false;
     S.turns.push({ who: "sys", text: errText(e) });
@@ -468,7 +488,7 @@ async function getHint() {
   h.hidden = false; h.textContent = "Thinking of something you could say…"; keep();
   try {
     const r = await ask("hint");
-    h.innerHTML = `<b>You could say:</b> ${esc(r.idea)}<span class="zl">${esc(r.zh)}</span><span>${esc(r.pinyin)}</span><div class="row"><button class="mini" id="hintSay">${ICON.play}Hear it</button><button class="mini" id="hintX">Close</button></div>`;
+    h.innerHTML = `<b>You could say:</b> ${esc(r.idea)}<span class="zl">${esc(mainOf(r.zh, r.pinyin))}</span><span>${esc(subOf(r.zh, r.pinyin))}</span><div class="row"><button class="mini" id="hintSay">${ICON.play}Hear it</button><button class="mini" id="hintX">Close</button></div>`;
     $("hintSay").onclick = () => say(String(r.zh || ""), true);
     $("hintX").onclick = () => { h.hidden = true; };
     keep();
@@ -592,9 +612,9 @@ function finish() {
   $("wBar").style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { $("wBar").style.width = pct + "%"; }));
   $("wSwapsH").textContent = S.swaps.length ? `Your English words, in ${LANG.name}` : "You didn't need any English this time";
   $("wSwapsSub").hidden = !S.swaps.length;
-  $("wSwaps").innerHTML = S.swaps.map((s, i) => `<li><div class="t"><div class="from">You said <s>${esc(s.en)}</s></div><div class="zl">${esc(s.zh)}</div><div class="py">${esc(s.py)}</div></div><button class="mini" data-ws="${i}">${ICON.play}Hear it</button></li>`).join("");
+  $("wSwaps").innerHTML = S.swaps.map((s, i) => `<li><div class="t"><div class="from">You said <s>${esc(s.en)}</s></div><div class="zl">${esc(mainOf(s.zh, s.py))}</div><div class="py">${esc(subOf(s.zh, s.py))}</div></div><button class="mini" data-ws="${i}">${ICON.play}Hear it</button></li>`).join("");
   $("wBackH").hidden = !S.back.length;
-  $("wBack").innerHTML = S.back.map(z => { const w = WORDS.find(x => x.zh === z) || { zh: z, py: "", en: "" }; return `<li><div class="t"><div class="zl">${esc(w.zh)}</div><div class="py">${esc(w.py)} · ${esc(w.en)}</div><div class="ok">You said this one yourself</div></div></li>`; }).join("");
+  $("wBack").innerHTML = S.back.map(z => { const w = WORDS.find(x => x.zh === z) || { zh: z, py: "", en: "" }; return `<li><div class="t"><div class="zl">${esc(mainOf(w.zh, w.py))}</div><div class="py">${esc(subOf(w.zh, w.py))} · ${esc(w.en)}</div><div class="ok">You said this one yourself</div></div></li>`; }).join("");
   show("wrap");
 }
 
@@ -618,7 +638,7 @@ $("gateForm").addEventListener("submit", async e => {
 $("topics").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) startMission(b.dataset.m); });
 $("log").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true);
+  if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true, mission()?.role);
   if (b.dataset.rc) say(S.turns[+b.dataset.rc].recast, true);
   if (b.dataset.peek) { const t = S.turns[+b.dataset.peek]; t.peek = !t.peek; renderLog(); saveLive(); }
 });
@@ -643,7 +663,7 @@ if (LANG.id === "te") {
   $("heroP").textContent = "You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Telugu.";
   $("demoB").innerHTML = 'అమ్మా, రేపు exam ఉంది, I\'m <mark>so nervous</mark>.';
   $("demoS").innerHTML = '<s>so nervous</s>' + ICON.arrow + '<b>చాలా భయంగా ఉంది</b><span>chaala bhayanga undi</span>';
-  $("tPy").textContent = "Romanized";
+  $("tPy").textContent = "Telugu script";
   $("wSwapsH").textContent = "Your English words, in Telugu";
 }
 
