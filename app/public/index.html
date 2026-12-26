@@ -377,7 +377,7 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
 
 <!-- PROFILE -->
 <main id="profile" class="scr tabbed page" hidden aria-labelledby="profH">
-  <header class="who"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div></header>
+  <header class="who"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div><button class="ib gear" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
   <section class="card prog" aria-label="Your last 7 days">
     <h3>Your last 7 days <small id="weekN"></small></h3>
     <div class="days" id="days"></div>
@@ -390,6 +390,44 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
   </ul>
 </main>
 
+<!-- SETTINGS (opened from Profile) -->
+<style>
+.page>header.who .gear{margin-left:auto;align-self:flex-start;margin-right:-10px}
+.page>header.bar{display:flex;align-items:center;gap:var(--s1);margin-left:-12px}
+.page h2.sh{font-size:var(--t-s);font-weight:700;color:var(--mute);margin:var(--s5) 0 0 var(--s4)}
+.page h2.sh+.vlist,.page h2.sh+.card{margin-top:var(--s2)}
+.srow{display:flex;align-items:center;gap:var(--s3);width:calc(100% + 2 * var(--s4));min-height:52px;margin:0 calc(-1 * var(--s4));padding:var(--s2) var(--s4);border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:var(--t-b);font-weight:600;color:var(--ink);transition:background var(--fast)}
+.vlist>li:last-child>.srow{border-bottom:0}
+.srow:active{background:var(--surface2)}
+.srow>.lb{flex:1}
+.srow .val{color:var(--mute);font-weight:500;text-align:right;overflow-wrap:anywhere}
+.srow>svg{color:var(--mute);width:18px;height:18px}
+.srow .ck{color:var(--brand-ink)}
+.srow .ck svg{width:20px;height:20px;stroke-width:2.6}
+.srow.danger{color:var(--brand-ink)}
+.vlist>.sw:last-child{border-bottom:0}
+.spad{padding:var(--s3)}
+.spad .seg{margin-top:0}
+.spad .sub{margin:var(--s2) var(--s1) 0}
+.reset{margin-top:var(--s7)}
+</style>
+<main id="settings" class="scr tabbed page" hidden aria-labelledby="setH">
+  <header class="bar"><button class="ib" id="setBack" aria-label="Back to Profile"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="setH">Settings</h1></header>
+  <h2 class="sh" id="shLook">Look</h2>
+  <div class="card spad"><div class="seg" role="radiogroup" aria-labelledby="shLook" id="themeSeg"><button role="radio" data-theme-v="auto">Auto</button><button role="radio" data-theme-v="light">Light</button><button role="radio" data-theme-v="dark">Dark</button></div><p class="sub" id="themeNote">Auto matches your phone.</p></div>
+  <h2 class="sh" id="shLang">Language</h2>
+  <ul class="vlist" id="setLang" role="radiogroup" aria-labelledby="shLang"></ul>
+  <h2 class="sh" id="shYou">You</h2>
+  <ul class="vlist" aria-labelledby="shYou"><li><button class="srow" id="setName" aria-haspopup="dialog"><span class="lb">Name</span><span class="val" id="setNameV"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li></ul>
+  <h2 class="sh" id="shConv">Conversations</h2>
+  <div class="vlist" role="group" aria-labelledby="shConv"><button class="sw" id="setVoice" role="switch" aria-checked="true"><span><b>Read replies aloud</b><small>Hear each reply as it arrives</small><small id="setVoiceNote" hidden></small></span><i aria-hidden="true"></i></button></div>
+  <h2 class="sh" id="shHelp">Help</h2>
+  <ul class="vlist" aria-labelledby="shHelp">
+    <li><button class="srow" id="setFb" aria-haspopup="dialog"><span class="lb">Send feedback</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+    <li><button class="srow" id="setPriv"><span class="lb">Privacy</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>
+  </ul>
+  <ul class="vlist reset"><li><button class="srow danger" id="setReset" aria-haspopup="dialog"><span class="lb" id="setResetL">Reset my Mandarin progress</span></button></li></ul>
+</main>
 
 <!-- CONVERSATION -->
 <style>
@@ -824,15 +862,17 @@ function errText(e) {
 }
 
 // ---------- screens ----------
-const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", ...TABS.filter(t => !t.go).map(t => t.id)];
+const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", "settings", ...TABS.filter(t => !t.go).map(t => t.id)];
+const PAGES = { settings: { tab: "profile", render: () => renderSettings() } }; // screens that belong to a tab
 const NO_BAR = ["gate", "talk", "cards", "lesson"];
 function show(name) {
   if (S.kind === "scene" && name !== "talk" && name !== "wrap") { S.screen = name; saveLive(); S = CONV; }
   S.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
   $("tabbar").hidden = NO_BAR.includes(name);
-  for (const b of $("tabbar").children) b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  const tab = TABS.find(t => t.id === name); if (tab && tab.render) tab.render();
+  const lit = PAGES[name] ? PAGES[name].tab : name;
+  for (const b of $("tabbar").children) b.dataset.tab === lit ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  const tab = TABS.find(t => t.id === name) || PAGES[name]; if (tab && tab.render) tab.render();
   if (name !== "talk" && $("sheet").open) $("sheet").close();
   window.scrollTo(0, 0);
   saveLive();
@@ -936,6 +976,14 @@ $("topicTabs").addEventListener("keydown", e => {
   e.preventDefault(); topicIx = (topicIx + d + TOPICS.length) % TOPICS.length; renderTopic(true); $("tt" + topicIx).focus();
 });
 $("demoX").addEventListener("click", () => { LS.set(LANG.keys + "nodemo", true); $("demo").hidden = true; });
+
+// ---------- settings ----------
+function renderSettings() {
+  $("setNameV").textContent = String(ME?.name || "");
+  $("setResetL").textContent = `Reset my ${LANG.name} progress`;
+}
+$("gear").addEventListener("click", () => show("settings"));
+$("setBack").addEventListener("click", () => show("profile"));
 
 // ---------- study: learn to read ----------
 const lessonOpen = i => i === 0 || !!READ.done[LESSONS[i - 1].id];
