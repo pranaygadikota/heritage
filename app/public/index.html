@@ -250,6 +250,66 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .fend p{color:var(--mute);margin:var(--s2) 0 var(--s6)}
 </style>
 
+<!-- STUDY: learn to read (and scenes, below) -->
+<style>
+.pbar.big{height:10px;margin-top:var(--s3)}
+.lessons{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
+.lrow{width:100%;display:flex;align-items:center;gap:var(--s3);text-align:left;padding:12px var(--s3) 12px 12px;border:0;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1);transition:transform var(--fast) var(--ease)}
+.lrow:active:not(:disabled){transform:scale(.98)}
+.lrow:disabled{opacity:1;box-shadow:none;background:var(--surface2)}
+.lrow .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand-ink);font-weight:800}
+.lrow .num svg{width:20px;height:20px;stroke-width:2.4}
+.lrow.done .num{background:var(--ok);color:var(--surface)}
+.lrow:disabled .num{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--track-line)}
+.lrow .t{flex:1;display:grid}
+.lrow b{font-size:var(--t-b)}
+.lrow .pv{font:500 var(--t-m)/1.4 var(--zh);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow:disabled b{color:var(--mute)}
+.lrow>svg{color:var(--mute);width:20px;height:20px}
+/* lesson screen */
+.lcard{display:grid;justify-items:center;gap:var(--s1);padding:var(--s7) var(--s5);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--sh-2);text-align:center;animation:pop var(--med) var(--ease)}
+.lcard .big{font:700 64px/1.2 var(--zh);overflow-wrap:anywhere}
+.lcard .r{font-size:var(--t-xl);font-weight:800;color:var(--brand-ink)}
+.lcard .en{font-size:var(--t-l);font-weight:600}
+.lcard .note{font-size:var(--t-m);color:var(--mute);max-width:30ch;margin-top:var(--s2)}
+.lcard .play{margin-top:var(--s3)}
+.qp{text-align:center;font-size:var(--t-l);font-weight:700;line-height:1.35}
+.qp b{color:var(--brand-ink);font-weight:800}
+.qp small{display:block;font-size:var(--t-m);color:var(--mute);font-weight:600}
+.qbig{display:grid;justify-items:center;gap:var(--s2)}
+.qbig .big{font:700 60px/1.2 var(--zh)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.qopts.list{grid-template-columns:1fr}
+.qopt{min-height:72px;padding:var(--s3);border-radius:var(--r-l);border:2px solid transparent;background:var(--surface);box-shadow:var(--sh-1);font:700 30px/1.25 var(--zh);color:var(--ink);transition:transform var(--fast)}
+.qopts.list .qopt{min-height:56px;font:700 var(--t-b)/1.3 "Plus Jakarta Sans",sans-serif;text-align:left;padding:var(--s3) var(--s4)}
+.qopt small{font-weight:600;color:var(--mute)}
+.qopt:active:not(:disabled){transform:scale(.97)}
+.qopt:disabled{opacity:1}
+.qopt.right{border-color:var(--ok)}
+.qopt.wrong{border-color:var(--track-line);color:var(--mute)}
+.qopt .mk{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--ok)}
+.qopt .mk svg{width:20px;height:20px;stroke-width:2.6}
+.fb{border-radius:var(--r-l);padding:var(--s3) var(--s4);font-size:var(--t-m);animation:pop var(--med) var(--ease)}
+.fb.ok{background:light-dark(#e3f4ec,#173a2e)}
+.fb.no{background:var(--gold-tint)}
+.fb b{font-family:var(--zh)}
+.lend{text-align:center;padding-top:var(--s5)}
+.lend h2{font-size:var(--t-xl);font-weight:800;justify-content:center;margin:0}
+.lend>p{color:var(--mute);margin:var(--s2) 0 0}
+.lend .vlist{text-align:left;margin:var(--s5) 0}
+</style>
+<main id="study" class="scr tabbed page" hidden aria-labelledby="studyH">
+  <header><h1 id="studyH">Learn to read</h1><p id="readN"></p></header>
+  <div class="pbar big" aria-hidden="true"><i id="readBar"></i></div>
+  <ol class="lessons" id="lessons"></ol>
+</main>
+
+<!-- READING LESSON (opened from Study) -->
+<main id="lesson" class="scr" hidden aria-label="Reading lesson">
+  <header class="fnav"><button class="ib" id="lessonX" aria-label="Close lesson"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pbar" aria-hidden="true"><i id="lessonBar"></i></div><span id="lessonN"></span></header>
+  <div class="fbody" id="lessonBody"></div>
+</main>
+
 <!-- VOCAB (tab id "words") -->
 <main id="words" class="scr tabbed page" hidden aria-labelledby="vocabH">
   <header class="split"><div><h1 id="vocabH">Vocab</h1><p id="vocabN"></p></div><button class="btn main" id="practice">Practice</button></header>
@@ -284,15 +344,6 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
   </section>
 </main>
 
-<!-- TAB PLACEHOLDERS (built from TABS in the script) -->
-<style>
-.ph{min-height:100dvh;display:grid;place-items:center;text-align:center;padding:calc(var(--safe-t) + var(--s8)) var(--pad) calc(var(--tabh) + var(--safe-b) + var(--s8))}
-.ph .ic{width:88px;height:88px;margin:0 auto var(--s5);border-radius:28px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--sh-1);color:var(--brand-ink)}
-.ph .ic svg{width:40px;height:40px;stroke-width:1.6}
-.ph h1{font-size:var(--t-xxl);font-weight:800}
-.ph p{color:var(--mute);margin-top:var(--s2);font-size:var(--t-m)}
-</style>
-<div id="phs"></div>
 
 <!-- CONVERSATION -->
 <style>
@@ -500,6 +551,7 @@ const LANG = location.pathname.startsWith("/telugu") ? LANGS.te : LANGS.zh;
 const SHEET = "https://script.google.com/macros/s/AKfycbw7JUF_Itrvv0IWLa_KlM6KGSWY7AFhlvbYwZDrZdr3gGOu-zOCqGd3eYs5-bM7O8VVbw/exec";
 const svg = (inner, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 const ICON = {
+  lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   play: svg('<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
   arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   chev: svg('<path d="M9 5l7 7-7 7"/>'),
@@ -511,16 +563,14 @@ const ICON = {
 // ---------- tabs ----------
 // Order is the order in the bar. Shapes with class "f" fill in when the tab is active; "d" are
 // detail lines that switch to the bar color so they stay visible on a filled shape.
-// To build out a tab, give it a render() and its own <main id="..."> markup; tabs without one
-// get the "Coming soon" screen. A tab with go() is an action instead of a screen.
+// A tab is a <main id="..."> screen with a render(), or, with go(), an action instead of a screen.
 const TABS = [
-  { id: "study", label: "Study", icon: '<path class="f" d="M12 6.8C10.2 5.4 7.4 4.8 4 5.2v13.3c3.4-.4 6.2.2 8 1.6 1.8-1.4 4.6-2 8-1.6V5.2c-3.4-.4-6.2.2-8 1.6z"/><path class="d" d="M12 6.8v13.3"/>' },
+  { id: "study", label: "Study", icon: '<path class="f" d="M12 6.8C10.2 5.4 7.4 4.8 4 5.2v13.3c3.4-.4 6.2.2 8 1.6 1.8-1.4 4.6-2 8-1.6V5.2c-3.4-.4-6.2.2-8 1.6z"/><path class="d" d="M12 6.8v13.3"/>', render: () => renderStudy() },
   { id: "speak", label: "Talk", icon: '<path class="f" d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path class="d" d="M8 9.5h8M8 12.5h5"/>', go: () => openMission(nextConversation().id) },
   { id: "home", label: "Home", icon: '<path class="f" d="M4 10.2L12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', render: () => renderHome() },
   { id: "words", label: "Vocab", icon: '<rect class="f" x="3.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8 4h10.5A1.5 1.5 0 0 1 20 5.5V16"/>', render: () => renderVocab() },
   { id: "profile", label: "Profile", icon: '<circle class="f" cx="12" cy="8.2" r="3.7"/><path class="f" d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6z"/>', render: () => renderProfile() }
 ];
-$("phs").innerHTML = TABS.filter(t => !t.go && !$(t.id)).map(t => `<main id="${t.id}" class="scr ph" hidden aria-labelledby="${t.id}H"><div><div class="ic">${svg(t.icon)}</div><h1 id="${t.id}H">${t.label}</h1><p>Coming soon</p></div></main>`).join("");
 $("tabbar").innerHTML = TABS.map(t => `<button class="tab${t.id === "home" ? " home" : ""}" data-tab="${t.id}">${t.id === "home" ? `<span class="orb">${svg(t.icon)}</span>` : svg(t.icon)}<span>${t.label}</span></button>`).join("");
 
 const TOPICS = [
@@ -554,12 +604,100 @@ const TOPICS_TE = [
 if (LANG.id === "te") TOPICS.splice(0, TOPICS.length, ...TOPICS_TE);
 const MISSIONS = TOPICS.flatMap(t => t.missions);
 
+// ================= READING LESSONS: all "Learn to read" content =================
+// One list per language, in unlock order, 5 items per lesson.
+//   s = what's written   r = how it sounds (pinyin, or romanized Telugu)
+//   en = meaning (words only; single letters have none)   note = a short tip shown while learning
+// Telugu lessons only use letters taught in an earlier lesson or in the same one.
+const READING = {
+  zh: [
+    { id: "family", title: "Family", items: [
+      { s: "妈妈", r: "māma", en: "mom" },
+      { s: "爸爸", r: "bàba", en: "dad" },
+      { s: "奶奶", r: "nǎinai", en: "grandma (dad's mom)" },
+      { s: "爷爷", r: "yéye", en: "grandpa (dad's dad)" },
+      { s: "姐姐", r: "jiějie", en: "older sister" } ] },
+    { id: "food", title: "Food", items: [
+      { s: "吃", r: "chī", en: "to eat" },
+      { s: "饭", r: "fàn", en: "rice, a meal" },
+      { s: "面", r: "miàn", en: "noodles" },
+      { s: "水", r: "shuǐ", en: "water" },
+      { s: "茶", r: "chá", en: "tea" } ] },
+    { id: "greet", title: "Greetings", items: [
+      { s: "你好", r: "nǐ hǎo", en: "hello" },
+      { s: "谢谢", r: "xièxie", en: "thank you" },
+      { s: "再见", r: "zàijiàn", en: "goodbye" },
+      { s: "对不起", r: "duìbuqǐ", en: "sorry" },
+      { s: "没关系", r: "méi guānxi", en: "it's okay" } ] },
+    { id: "home", title: "At home", items: [
+      { s: "家", r: "jiā", en: "home, family" },
+      { s: "门", r: "mén", en: "door" },
+      { s: "床", r: "chuáng", en: "bed" },
+      { s: "电视", r: "diànshì", en: "TV" },
+      { s: "手机", r: "shǒujī", en: "cell phone" } ] },
+    { id: "school", title: "School", items: [
+      { s: "学校", r: "xuéxiào", en: "school" },
+      { s: "老师", r: "lǎoshī", en: "teacher" },
+      { s: "学生", r: "xuésheng", en: "student" },
+      { s: "考试", r: "kǎoshì", en: "exam" },
+      { s: "书", r: "shū", en: "book" } ] },
+    { id: "feel", title: "Feelings", items: [
+      { s: "开心", r: "kāixīn", en: "happy" },
+      { s: "累", r: "lèi", en: "tired" },
+      { s: "饿", r: "è", en: "hungry" },
+      { s: "忙", r: "máng", en: "busy" },
+      { s: "生气", r: "shēngqì", en: "angry" } ] }
+  ],
+  te: [
+    { id: "first", title: "First letters", items: [
+      { s: "అ", r: "a", note: "The first letter. It's the a in amma." },
+      { s: "మ", r: "ma" },
+      { s: "న", r: "na" },
+      { s: "మా", r: "maa", en: "our", note: "The hook ా stretches a into aa: మ ma becomes మా maa." },
+      { s: "నా", r: "naa", en: "my", note: "Same hook: న na becomes నా naa." } ] },
+    { id: "double", title: "Double letters", items: [
+      { s: "మ్మ", r: "mma", note: "A second m tucks in under the first. That doubles it." },
+      { s: "న్న", r: "nna", note: "A doubled n, the same way." },
+      { s: "అమ్మ", r: "amma", en: "mom", note: "అ a, then మ్మ mma." },
+      { s: "నాన్న", r: "naanna", en: "dad", note: "నా naa, then న్న nna." },
+      { s: "అన్న", r: "anna", en: "older brother" } ] },
+    { id: "thaka", title: "tha and ka", items: [
+      { s: "త", r: "tha", note: "A soft t, with your tongue against your teeth." },
+      { s: "తాత", r: "thaatha", en: "grandpa" },
+      { s: "క", r: "ka" },
+      { s: "అక్క", r: "akka", en: "older sister", note: "A doubled k, like the doubled m in amma." },
+      { s: "అత్త", r: "attha", en: "aunt (dad's sister)" } ] },
+    { id: "pa", title: "pa and the i sign", items: [
+      { s: "ప", r: "pa" },
+      { s: "పాప", r: "paapa", en: "baby, little girl" },
+      { s: "ని", r: "ni", note: "The loop ి on top turns a into i: న na becomes ని ni." },
+      { s: "పిన్ని", r: "pinni", en: "aunt (mom's younger sister)" },
+      { s: "మామ", r: "maama", en: "uncle (mom's brother)" } ] },
+    { id: "food", title: "Food words", items: [
+      { s: "ల", r: "la" },
+      { s: "లు", r: "lu", note: "The hook ు on the side turns a into u: ల la becomes లు lu." },
+      { s: "పాలు", r: "paalu", en: "milk" },
+      { s: "పప్పు", r: "pappu", en: "dal" },
+      { s: "అన్నం", r: "annam", en: "rice", note: "The small circle ం at the end says m." } ] },
+    { id: "yesno", title: "Yes and no", items: [
+      { s: "ద", r: "da", note: "A soft d, with your tongue against your teeth." },
+      { s: "వ", r: "va" },
+      { s: "అవును", r: "avunu", en: "yes" },
+      { s: "లేదు", r: "ledu", en: "no, there isn't", note: "The mark ే turns a into a long e: ల la becomes లే le." },
+      { s: "కాదు", r: "kaadu", en: "no, it isn't" } ] }
+  ]
+};
+const LESSONS = READING[LANG.id];
+
 // ---------- this browser's storage ----------
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let ME = LS.get("h_me", null);                 // { name, code, vid }
 let WORDS = LS.get(LANG.keys + "words", []), SESS = LS.get(LANG.keys + "sess", []);
 let S = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
 if (typeof S.done !== "boolean") S.done = !(S.screen === "talk" && S.turns && S.turns.length);
+// reading progress: { done: { lessonId: day first finished }, days: [days a lesson was finished] }
+let READ = LS.get(LANG.keys + "read", null) || { done: {}, days: [] };
+let RUN = LS.get(LANG.keys + "lesson", null); // the lesson in progress, so a reload picks it up
 let busy = false;
 const saveLive = () => LS.set(LANG.keys + "live", S);
 
@@ -605,8 +743,8 @@ function errText(e) {
 }
 
 // ---------- screens ----------
-const SCREENS = ["gate", "talk", "wrap", "cards", ...TABS.filter(t => !t.go).map(t => t.id)];
-const NO_BAR = ["gate", "talk", "cards"];
+const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", ...TABS.filter(t => !t.go).map(t => t.id)];
+const NO_BAR = ["gate", "talk", "cards", "lesson"];
 function show(name) {
   S.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
@@ -705,6 +843,85 @@ $("topicTabs").addEventListener("keydown", e => {
   e.preventDefault(); topicIx = (topicIx + d + TOPICS.length) % TOPICS.length; renderTopic(true); $("tt" + topicIx).focus();
 });
 $("demoX").addEventListener("click", () => { LS.set(LANG.keys + "nodemo", true); $("demo").hidden = true; });
+
+// ---------- study: learn to read ----------
+const lessonOpen = i => i === 0 || !!READ.done[LESSONS[i - 1].id];
+function renderStudy() {
+  const n = LESSONS.filter(l => READ.done[l.id]).length;
+  $("readN").textContent = `Short lessons, about 2 minutes each. ${n} of ${LESSONS.length} done.`;
+  $("readBar").style.width = Math.round(100 * n / LESSONS.length) + "%";
+  $("lessons").innerHTML = LESSONS.map((l, i) => {
+    const done = !!READ.done[l.id], open = lessonOpen(i), going = RUN && RUN.id === l.id;
+    return `<li><button class="lrow${done ? " done" : ""}" data-lesson="${i}" ${open ? "" : "disabled"} aria-label="Lesson ${i + 1}: ${esc(l.title)}${done ? ", done" : open ? (going ? ", in progress" : "") : ", locked until you finish the lesson before it"}">
+      <span class="num" aria-hidden="true">${done ? ICON.check : open ? i + 1 : ICON.lock}</span>
+      <span class="t"><b>${esc(l.title)}</b><span class="pv">${l.items.map(x => esc(x.s)).join("  ")}</span></span>${open ? ICON.chev : ""}</button></li>`;
+  }).join("");
+}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const options = (n, i) => shuffle([i, ...shuffle([...Array(n).keys()].filter(x => x !== i)).slice(0, 3)]);
+// See and hear each item, then one question per item: "which one says ___?" and "what does this say?"
+// take turns. A missed question comes back once at the end.
+function startLesson(ix) {
+  const l = LESSONS[ix], n = l.items.length;
+  const qs = shuffle([...Array(n).keys()]).map((i, k) => ({ t: "q", i, kind: k % 2 ? "read" : "pick", opts: options(n, i) }));
+  RUN = { id: l.id, steps: [...l.items.map((_, i) => ({ t: "learn", i })), ...qs], pos: 0, ans: null, missed: 0 };
+  LS.set(LANG.keys + "lesson", RUN); show("lesson"); renderLesson();
+}
+const sayItem = it => it.r && sayWord(it.s);
+function renderLesson() {
+  const l = RUN && LESSONS.find(x => x.id === RUN.id);
+  if (!l) { RUN = null; LS.set(LANG.keys + "lesson", null); show("study"); return; }
+  const save = () => LS.set(LANG.keys + "lesson", RUN), body = $("lessonBody"), voice = hasVoice();
+  $("lessonBar").style.width = Math.round(100 * RUN.pos / RUN.steps.length) + "%";
+  $("lessonN").textContent = "";
+  const playBtn = (it, id) => voice ? `<button class="play" id="${id}" aria-label="Hear ${esc(it.r)}">${ICON.play}</button>` : "";
+  if (RUN.pos >= RUN.steps.length) return finishLesson(l);
+  const st = RUN.steps[RUN.pos], it = l.items[st.i];
+  if (st.t === "learn") {
+    const last = RUN.steps[RUN.pos + 1]?.t !== "learn";
+    body.innerHTML = `<div class="lcard"><span class="big" lang="${LANG.id}">${esc(it.s)}</span><span class="r">${esc(it.r)}</span>${it.en ? `<span class="en">${esc(it.en)}</span>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${playBtn(it, "lSay")}</div>
+      <button class="btn main wide" id="lNext">${last ? "Start the quiz" : "Next"}</button>`;
+    if ($("lSay")) $("lSay").onclick = () => sayItem(it);
+    $("lNext").onclick = () => { RUN.pos++; save(); renderLesson(); };
+    $("lNext").focus(); return;
+  }
+  const label = x => `${esc(x.r)}${x.en ? ` <small>· ${esc(x.en)}</small>` : ""}`;
+  const head = st.kind === "pick"
+    ? `<p class="qp">Which one says <b>${esc(it.r)}</b>?${it.en ? `<small>${esc(it.en)}</small>` : ""}</p>${voice ? `<div class="qbig">${playBtn(it, "lSay")}</div>` : ""}`
+    : `<div class="qbig"><span class="big" lang="${LANG.id}">${esc(it.s)}</span></div><p class="qp">What does this say?</p>`;
+  const a = RUN.ans;
+  const opts = st.opts.map(o => { const x = l.items[o], right = a && o === st.i, wrong = a && o === a.pick && !a.ok;
+    return `<button class="qopt${right ? " right" : ""}${wrong ? " wrong" : ""}" data-o="${o}" ${a ? "disabled" : ""}>${st.kind === "pick" ? `<span lang="${LANG.id}">${esc(x.s)}</span>` : label(x)}${right ? `<span class="mk" role="img" aria-label="correct">${ICON.check}</span>` : ""}</button>`; }).join("");
+  const fb = !a ? "" : a.ok
+    ? `<div class="fb ok" role="status">Yes. <b>${esc(it.s)}</b> says ${esc(it.r)}${it.en ? `, ${esc(it.en)}` : ""}.</div>`
+    : `<div class="fb no" role="status">That's okay. <b>${esc(it.s)}</b> says ${esc(it.r)}${it.en ? `, ${esc(it.en)}` : ""}. It'll come back once more.</div>`;
+  body.innerHTML = head + `<div class="qopts${st.kind === "read" ? " list" : ""}">${opts}</div>${fb}${a ? `<button class="btn main wide" id="lNext">Continue</button>` : ""}`;
+  if ($("lSay")) $("lSay").onclick = () => sayItem(it);
+  if (a) { $("lNext").onclick = () => { RUN.pos++; RUN.ans = null; save(); renderLesson(); }; $("lNext").focus(); return; }
+  body.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    const pick = +b.dataset.o, ok = pick === st.i;
+    RUN.ans = { pick, ok };
+    if (!ok) { RUN.missed++; if (!st.retry) RUN.steps.push({ t: "q", i: st.i, kind: st.kind, opts: options(l.items.length, st.i), retry: true }); }
+    save(); renderLesson();
+  });
+}
+function finishLesson(l) {
+  const today = dayKey(new Date());
+  if (!READ.done[l.id]) READ.done[l.id] = today;
+  if (!READ.days.includes(today)) READ.days.push(today);
+  LS.set(LANG.keys + "read", READ);
+  log("lesson_done", `${l.id} | ${RUN.missed} missed | ${Object.keys(READ.done).length} of ${LESSONS.length} lessons`);
+  RUN = null; LS.set(LANG.keys + "lesson", null);
+  const words = l.items.filter(x => x.en);
+  $("lessonBar").style.width = "100%";
+  $("lessonBody").innerHTML = `<div class="lend"><div class="wtop"><div class="badge" aria-hidden="true">${ICON.check}</div></div><h2>${esc(l.title)}: done</h2><p>You can read these now.</p>
+    <ul class="vlist">${words.map(x => `<li class="vrow"><div class="t"><span class="zl" lang="${LANG.id}">${esc(x.s)}</span><span class="py">${esc(x.r)}</span><span class="en">${esc(x.en)}</span></div></li>`).join("")}</ul>
+    <button class="btn main wide" id="lDone">Back to Study</button></div>`;
+  $("lDone").onclick = () => show("study"); $("lDone").focus();
+}
+$("lessons").addEventListener("click", e => { const b = e.target.closest("[data-lesson]"); if (!b) return; const i = +b.dataset.lesson;
+  if (RUN && RUN.id === LESSONS[i].id) { show("lesson"); renderLesson(); } else startLesson(i); });
+$("lessonX").addEventListener("click", () => { stopSay(); show("study"); });
 
 // ---------- home screen install ----------
 let deferred = null;
@@ -1078,6 +1295,7 @@ if (!ME) show("gate");
 else {
   log("open");
   if (S.screen === "talk" && unfinished()) resumeMission();
+  else if (S.screen === "lesson" && RUN) { show("lesson"); renderLesson(); }
   else show("home");
 }
 }
