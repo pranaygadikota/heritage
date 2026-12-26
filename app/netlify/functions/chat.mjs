@@ -34,6 +34,7 @@ const LANGS = {
     script: "Telugu script",
     roman: "simple romanized Telugu in English letters, the way people text it (for example: ela unnav?)",
     who: "from Andhra Pradesh or Telangana (parents now live in the US; grandparents usually still in India)",
+    readsRoman: true,
     loanwords: "Telugu families mix in English words that native speakers really use, such as exam, college, phone, bus, office, hostel. That is natural: keep those in your Telugu, and never list them as swaps.",
     missions: {
       major: { role: "Amma (mom)", native: "అమ్మ", setup: "She wants to know what you study, why you picked it, and what job it leads to." },
@@ -61,6 +62,7 @@ function system(L, m, review) {
     `The learner may mix in English words or whole English sentences. That is expected and good. Understand them and keep going naturally. Do not lecture or correct inside your reply.`,
     `Their words come from ${L.name} speech recognition, so English words may appear as English, or as odd ${L.name} spellings that sound like the English word. Read them charitably and guess the meaning.`,
     `Review words the learner is working on (work one into your reply when it fits naturally, never quiz them): ${review.length ? review.join(", ") : "none"}`,
+    L.readsRoman ? `Most learners can't read ${L.script}. In the fix tip, and anywhere else you quote ${L.name} inside English, write the ${L.name} in ${L.roman}, never in ${L.script}.` : "",
     `After about 8 of your turns, start wrapping the conversation up naturally.`,
     `Always answer with only one JSON object and nothing else: no markdown, no code fences.`
   ].filter(Boolean).join("\n");
