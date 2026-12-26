@@ -102,6 +102,12 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mini:active{transform:scale(.96)}
 .mini svg{width:17px;height:17px}
 .card{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+/* With reduced motion: no slides, pops or scaling; pressed buttons dim instead of shrinking. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+  button:active:not(:disabled),button:active:not(:disabled) *{transform:none!important}
+  button:active:not(:disabled){opacity:.7}
+}
 </style>
 </head>
 <body>
@@ -181,6 +187,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 
 .seg{display:flex;gap:4px;margin-top:var(--s5);padding:4px;border-radius:var(--r-m);background:var(--surface2)}
 .seg button{flex:1 1 auto;min-height:40px;padding:0 var(--s2);border:0;border-radius:var(--r-s);background:transparent;font-size:var(--t-s);font-weight:700;color:var(--mute);white-space:nowrap;transition:background var(--fast),color var(--fast),box-shadow var(--fast)}
+.seg button:active{transform:scale(.96)}
 .seg button[aria-selected=true],.seg button[aria-checked=true]{background:var(--raised);color:var(--ink);box-shadow:var(--sh-1)}
 .convs{list-style:none;padding:0;margin-top:var(--s3);display:grid;gap:var(--s2)}
 .convs.swapin{animation:scrIn var(--med) var(--ease)}
@@ -332,6 +339,8 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
 .acts{display:grid;gap:var(--s3)}
 .acts .ghost{visibility:hidden}
 .stage>.fcard{flex:1;width:100%}
+button.fcard{transition:transform var(--fast) var(--ease)}
+button.fcard:active{transform:scale(.98)}
 .lcard .big{font-size:88px}
 .lcard .r{font-size:28px}
 .lcard .en{font-size:21px}
@@ -495,6 +504,7 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
 .rc .mini{margin-top:6px;background:var(--surface2);border-color:transparent}
 .back .fix{font-size:var(--t-s);color:var(--mute);text-align:right;max-width:34ch}
 .sys{align-self:center;color:var(--mute);font-size:var(--t-s);text-align:center;max-width:36ch;padding:8px 14px;border-radius:var(--r-m);background:var(--surface2)}
+.sys .mini{margin:var(--s2) auto 0;display:flex}
 .dots{align-self:flex-start;display:flex;gap:5px;padding:18px 20px;border-radius:22px;border-bottom-left-radius:8px;background:var(--surface);box-shadow:var(--sh-1)}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -535,7 +545,8 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
 #draft{flex:1;min-height:46px;border-radius:var(--r-pill);border:1px solid var(--track-line);background:var(--surface);padding:0 var(--s4);font:16px var(--zh);color:var(--ink)}
 #draft:focus{outline:none;border-color:var(--brand-ink)}
 #draft::placeholder{color:var(--mute);font-family:"Plus Jakarta Sans",sans-serif}
-#send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
+#send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;transition:transform var(--fast)}
+#send:active:not(:disabled){transform:scale(.92)}
 #toMic{background:var(--surface);box-shadow:var(--sh-1)}
 
 /* scene goals checklist */
@@ -587,6 +598,9 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .sw[aria-checked=true] i{background:var(--brand);box-shadow:none}
 body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#c2386a)} /* Telugu dark maroon is too dim for a switch track */
 .sw[aria-checked=true] i::after{transform:translateX(20px)}
+.sw:active i::after{width:33px} /* the knob stretches while pressed */
+.sw[aria-checked=true]:active i::after{transform:translateX(14px)}
+.sw:active b{opacity:.8}
 .sheet .btn{margin-top:var(--s5)}
 </style>
 <main id="talk" hidden>
@@ -727,6 +741,14 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
 .tab.home[aria-current=page] .orb{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 16px light-dark(rgb(140 10 20/.3),rgb(0 0 0/.5))}
 .tab.home[aria-current=page]{color:var(--brand-ink)}
 .tab.home[aria-current=page] .orb svg .f{fill:var(--on-brand)}
+/* Very narrow layouts, such as a phone with text zoomed to 200%: keep everything on screen and reachable. */
+@media (max-width:300px){
+  .brandrow{flex-wrap:wrap}
+  .seg button{white-space:normal;line-height:1.2;padding:var(--s1) var(--s2)}
+  .tab{min-width:0}
+  .tab>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* labels stay for screen readers */
+  .tab.home .orb{width:46px;height:46px;margin-top:-20px}
+}
 </style>
 <nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
 
@@ -950,12 +972,13 @@ const ask = (kind, last) => api({ kind, lang: LANG.id, mid: S.mid, last,
   review: dueWords().map(w => `${w.zh} (${w.en})`) });
 function errText(e) {
   const c = e && e.code;
-  if (c === "offline") return "You look offline. Check your connection, then send again.";
+  if (c === "offline") return "You look offline. Check your connection, then try again.";
   if (c === "bad_code") return "Your tester code stopped working. Ask the Heritage team for the new one.";
-  if (c === "rate_limited") return "Lots of people are talking right now. Wait a minute, then send again.";
+  if (c === "rate_limited") return "Lots of people are talking right now. Wait a minute, then try again.";
   if (c === "no_ai" || c === "no_code_set") return "The conversation engine isn't switched on yet. Tell the Heritage team.";
-  return "That reply didn't come through. Send again.";
+  return "That reply didn't come through.";
 }
+const canRetry = e => !["bad_code", "no_ai", "no_code_set"].includes(e && e.code);
 
 // ---------- screens ----------
 const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", "settings", "privacy", ...TABS.filter(t => !t.go).map(t => t.id)];
@@ -1403,7 +1426,8 @@ function renderLog() {
         ${t.recast ? `<div class="rc"><div class="zl">${esc(mainOf(t.recast, t.rpy))}</div><div class="py">${esc(subOf(t.recast, t.rpy))}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button></div>` : ""}
         ${t.fix ? `<div class="fix">${esc(t.fix)}</div>` : ""}</div>` : "");
     }
-    return `<div class="sys">${esc(t.text)}</div>`;
+    const again = t.retry && i === S.turns.length - 1 && !busy && (t.retry.kind !== "stt" || lastAudio);
+    return `<div class="sys">${esc(t.text)}${again ? `<button class="mini" data-retry="${i}">Try again</button>` : ""}</div>`;
   }).join("") + (busy ? `<div class="dots" role="status" aria-label="${esc(m?.role || "")} is replying"><i></i><i></i><i></i></div>` : "");
   box.scrollTop = box.scrollHeight;
 }
@@ -1439,10 +1463,18 @@ async function aiTurn(kind, last) {
     if (st === S) { renderLog(); setControls(); renderGoals(justFinished); say(t.zh, false, missionOf(st)?.role); }
   } catch (e) {
     busy = false;
-    st.turns.push({ who: "sys", text: errText(e) });
+    st.turns.push({ who: "sys", text: errText(e), ...(canRetry(e) ? { retry: { kind, last } } : {}) });
     saveState(st);
     if (st === S) { renderLog(); setControls(); }
   }
+}
+// Try again: drop the error and resend the same request. The learner's message is already in the conversation once,
+// and a voice recording that failed to become text is resent without asking them to say it again.
+function retry(i) {
+  const t = S.turns[i]; if (!t || !t.retry || busy) return;
+  S.turns.splice(i, 1); saveLive(); renderLog();
+  if (t.retry.kind === "stt") { if (lastAudio) transcribe(lastAudio); return; }
+  aiTurn(t.retry.kind, t.retry.last);
 }
 function send(text) {
   text = String(text || "").trim();
@@ -1475,7 +1507,11 @@ async function getHint() {
     $("hintSay").onclick = () => say(String(r.zh || ""), true);
     $("hintX").onclick = () => { h.hidden = true; };
     keep();
-  } catch (e) { h.textContent = errText(e); }
+  } catch (e) {
+    h.innerHTML = `${esc(errText(e))}<div class="row">${canRetry(e) ? `<button class="mini" id="hintRetry">Try again</button>` : ""}<button class="mini" id="hintX">Close</button></div>`;
+    if ($("hintRetry")) $("hintRetry").onclick = getHint;
+    $("hintX").onclick = () => { h.hidden = true; };
+  }
 }
 // mic first; typing one tap away
 let typing = false, micOff = false;
@@ -1510,6 +1546,7 @@ function noVoice(msg) {
 }
 // ---------- voice in for languages the phone can't dictate: record here, transcribe on the server ----------
 let recState = null; // { stream, ctx, src, proc, chunks, rate, timer }
+let lastAudio = null;  // the last recording, kept until it has become text, so Try again needn't ask for it again
 function wavB64(chunks, inRate) {
   const len = chunks.reduce((n, c) => n + c.length, 0), all = new Float32Array(len);
   let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
@@ -1530,6 +1567,19 @@ function stopRecording() {
   try { r.ctx.close(); } catch (e) {}
   return r;
 }
+async function transcribe(b64) {
+  $("live").textContent = "Turning your voice into text…"; sttBusy = true; setControls();
+  try {
+    const out = await api({ kind: "stt", lang: LANG.id, audio: b64, mime: "audio/wav" });
+    $("live").textContent = ""; sttBusy = false; lastAudio = null;
+    const t = (out && out.text || "").trim();
+    if (t) send(t); else { S.turns.push({ who: "sys", text: "Heritage didn't catch that. Try again a little closer to the phone, or type." }); renderLog(); }
+  } catch (e) {
+    $("live").textContent = ""; sttBusy = false; lastAudio = canRetry(e) ? b64 : null;
+    S.turns.push({ who: "sys", text: errText(e), ...(lastAudio ? { retry: { kind: "stt" } } : {}) }); saveLive(); renderLog();
+  }
+  finally { sttBusy = false; setControls(); }
+}
 async function serverMicClick() {
   if (busy) return;
   stopSay();
@@ -1537,16 +1587,7 @@ async function serverMicClick() {
     const r = stopRecording(); micUI(false);
     const { b64, seconds } = wavB64(r.chunks, r.rate);
     if (seconds < 0.4) { $("live").textContent = ""; return; }
-    $("live").textContent = "Turning your voice into text…"; sttBusy = true; setControls();
-    try {
-      const out = await api({ kind: "stt", lang: LANG.id, audio: b64, mime: "audio/wav" });
-      $("live").textContent = "";
-      sttBusy = false;
-      const t = (out && out.text || "").trim();
-      if (t) send(t); else { S.turns.push({ who: "sys", text: "Heritage didn't catch that. Try again a little closer to the phone, or type." }); renderLog(); }
-    } catch (e) { $("live").textContent = ""; S.turns.push({ who: "sys", text: errText(e) }); renderLog(); }
-    finally { sttBusy = false; setControls(); }
-    return;
+    return transcribe(b64);
   }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
@@ -1688,6 +1729,7 @@ $("log").addEventListener("click", e => {
   if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true, mission()?.role);
   if (b.dataset.rc) say(S.turns[+b.dataset.rc].recast, true);
   if (b.dataset.peek) { const t = S.turns[+b.dataset.peek]; t.peek = !t.peek; renderLog(); saveLive(); }
+  if (b.dataset.retry) retry(+b.dataset.retry);
 });
 $("wSwaps").addEventListener("click", e => { const b = e.target.closest("[data-ws]"); if (b) say(S.swaps[+b.dataset.ws].zh, true); });
 $("form").addEventListener("submit", e => { e.preventDefault(); send($("draft").value); });
