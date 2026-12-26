@@ -39,7 +39,7 @@ export default async (req) => {
       const b = await req.json();
       for (const sm of (u.searchParams.get("sm") || "gemini-flash-latest").split(",")) {
         const r = await fetch(`${base}/v1beta/models/${sm}:generateContent`, { method: "POST", headers: H(k), body: JSON.stringify({
-          contents: [{ parts: [{ inline_data: { mime_type: b.mime, data: b.audio } }, { text: "Describe this audio in five words." }] }] }) });
+          contents: [{ role: "user", parts: [{ inlineData: { mimeType: b.mime, data: b.audio } }, { text: b.prompt || "Describe this audio in five words." }] }] }) });
         out.tries.push({ label, sm, status: r.status, body: clip(await r.text(), 300) });
       }
       // OpenAI-style audio endpoints
