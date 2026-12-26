@@ -216,6 +216,12 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .day.on i svg{visibility:visible}
 .day.today{color:var(--ink);font-weight:800}
 .day.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand-ink)}
+.page>header.me{display:flex;align-items:center;gap:var(--s4)}
+.av{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--marigold);color:#3a1a00;font-size:26px;font-weight:800}
+.stats{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.stats li{display:grid;align-content:start;gap:2px;padding:var(--s4)}
+.stats b{font-size:var(--t-xxl);font-weight:800;line-height:1.1;color:var(--brand-ink)}
+.stats span{font-size:var(--t-s);color:var(--mute);font-weight:600;line-height:1.35}
 .page>header.split{display:flex;align-items:center;gap:var(--s3)}
 .page>header.split>div{flex:1}
 .page>header.split .btn{min-height:44px;padding:0 var(--s4)}
@@ -341,11 +347,17 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 
 <!-- PROFILE -->
 <main id="profile" class="scr tabbed page" hidden aria-labelledby="profH">
-  <header><h1 id="profH">Profile</h1></header>
+  <header class="me"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div></header>
   <section class="card prog" aria-label="Your last 7 days">
     <h3>Your last 7 days <small id="weekN"></small></h3>
     <div class="days" id="days"></div>
   </section>
+  <ul class="stats" aria-label="Your progress">
+    <li class="card"><b id="stConv">0</b><span>conversations finished</span></li>
+    <li class="card"><b id="stVocab">0</b><span>vocab saved</span></li>
+    <li class="card"><b id="stSaid">0</b><span>words you now say on your own</span></li>
+    <li class="card"><b id="stRead">0</b><span>reading lessons done</span></li>
+  </ul>
 </main>
 
 
@@ -863,8 +875,18 @@ function renderCards() {
   function next() { FC.pos++; FC.flipped = false; renderCards(); }
 }
 
+// a practice day is any day with a finished conversation, reading lesson or scene
+const practiceDays = () => new Set([...SESS.map(s => s.day), ...(READ.days || []), ...SCENE_LOG.map(c => c.day)]);
 function renderProfile() {
-  const days = new Set(SESS.map(s => s.day)), cells = [];
+  const first = String(ME?.name || "").trim().split(/\s+/)[0];
+  $("profH").textContent = first || "Profile";
+  $("profAv").textContent = first ? [...first][0].toUpperCase() : "";
+  $("profLang").textContent = `Learning ${LANG.name}`;
+  $("stConv").textContent = SESS.length;
+  $("stVocab").textContent = WORDS.length;
+  $("stSaid").textContent = WORDS.filter(w => w.said).length;
+  $("stRead").textContent = Object.keys(READ.done || {}).length;
+  const days = practiceDays(), cells = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); cells.push({ k: dayKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), full: d.toLocaleDateString(undefined, { weekday: "long" }), today: i === 0 }); }
   $("days").innerHTML = cells.map(c => `<div class="day${days.has(c.k) ? " on" : ""}${c.today ? " today" : ""}" role="img" aria-label="${esc(c.full)}${c.today ? ", today" : ""}: ${days.has(c.k) ? "practiced" : "not practiced"}"><i>${ICON.check}</i><span aria-hidden="true">${esc(c.label)}</span></div>`).join("");
   $("weekN").textContent = `${cells.filter(c => days.has(c.k)).length} of 7 days`;
