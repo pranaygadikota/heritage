@@ -29,6 +29,8 @@
   --ink:light-dark(#241915,#f6eee6);
   --mute:light-dark(#6f625a,#b4a69c);
   --line:light-dark(#eee0d1,#382c29);
+  --raised:light-dark(#ffffff,#4d3d37);
+  --track-line:light-dark(#eee0d1,#7a6862);
   /* brand: Mandarin red; Telugu overrides with maroon below */
   --brand:light-dark(#b3121f,#c8202e);
   --brand-ink:light-dark(#b3121f,#ff8a7a);
@@ -137,11 +139,15 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .banner .mini{min-height:34px;flex:none}
 .banner .ib{width:36px;height:36px;color:var(--mute)}
 .banner .ib svg{width:18px;height:18px}
-.demo{position:relative;margin-top:var(--s4);padding:var(--s4);padding-right:48px}
-.demo h2{font-size:var(--t-m);font-weight:700}
-.demo .bub{margin-top:var(--s3);padding:10px 14px;border-radius:18px 18px 6px 18px;background:var(--brand-tint);font:500 17px/1.5 var(--zh);width:fit-content;max-width:100%;overflow-wrap:anywhere}
-.demo .swap{margin-top:var(--s2)}
-.demo>.ib{position:absolute;top:6px;right:6px;color:var(--mute)}
+.demo{margin-top:var(--s4);padding:var(--s3) var(--s4)}
+.demo .hd{display:flex;align-items:center;gap:var(--s2);height:24px}
+.demo h2{flex:1;font-size:var(--t-s);font-weight:700}
+.demo .hd .ib{margin-right:-12px;color:var(--mute)}
+.demo .hd .ib svg{width:18px;height:18px}
+.demo .bub{margin-top:var(--s2);padding:7px 12px;border-radius:16px 16px 6px 16px;background:var(--brand-tint);font:500 15px/1.4 var(--zh);overflow-wrap:anywhere}
+.demo .bub mark{white-space:nowrap}
+.demo .swap{margin-top:6px;padding:5px 8px;gap:2px 5px;font-size:var(--t-xs)}
+.demo .swap b{font-size:16px}
 mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .swap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px 14px;border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-s);font-weight:600;max-width:100%}
 .swap s{text-decoration-thickness:1.5px;opacity:.75}
@@ -152,6 +158,8 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .feat .who{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
 .feat .who b{font:700 28px/1.2 var(--zh);color:var(--brand-ink);overflow-wrap:anywhere}
 .feat .who span{color:var(--mute);font-size:var(--t-s);font-weight:600}
+.feat .who .done{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-weight:700;font-size:var(--t-xs)}
+.feat .who .done svg{width:14px;height:14px;stroke-width:2.4}
 .feat h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s1)}
 .feat p{color:var(--mute);font-size:var(--t-s);margin-top:var(--s1);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .feat .btn{margin-top:var(--s4);min-height:48px}
@@ -159,7 +167,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 
 .seg{display:flex;gap:4px;margin-top:var(--s5);padding:4px;border-radius:var(--r-m);background:var(--surface2)}
 .seg button{flex:1 1 auto;min-height:40px;padding:0 var(--s2);border:0;border-radius:var(--r-s);background:transparent;font-size:var(--t-s);font-weight:700;color:var(--mute);white-space:nowrap;transition:background var(--fast),color var(--fast),box-shadow var(--fast)}
-.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.seg button[aria-selected=true]{background:var(--raised);color:var(--ink);box-shadow:var(--sh-1)}
 .convs{list-style:none;padding:0;margin-top:var(--s3);display:grid;gap:var(--s2)}
 .convs.swapin{animation:scrIn var(--med) var(--ease)}
 .conv{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--s3);text-align:left;padding:12px var(--s3) 12px var(--s4);border:0;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1);transition:transform var(--fast) var(--ease)}
@@ -199,10 +207,9 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
   <p id="helloSub">Pick a conversation and say it out loud.</p>
   <div id="install" class="banner" hidden></div>
   <section id="demo" class="card demo" aria-labelledby="demoH" hidden>
-    <h2 id="demoH">Stuck on a word? Say it in English.</h2>
+    <div class="hd"><h2 id="demoH">Stuck on a word? Say it in English.</h2><button class="ib" id="demoX" aria-label="Dismiss example"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="bub" id="demoB">我今天有一个 <mark>economics exam</mark>，但是我觉得我没有准备好。</div>
     <div class="swap" id="demoS"><s>economics exam</s><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>经济学考试</b><span>jīngjìxué kǎoshì</span></div>
-    <button class="ib" id="demoX" aria-label="Dismiss example"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </section>
   <section class="card feat" id="feat" aria-label="Suggested conversation"></section>
   <div class="seg" role="tablist" aria-label="Conversation topics" id="topicTabs"></div>
@@ -311,7 +318,7 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .sw span{flex:1;display:grid}
 .sw b{font-size:var(--t-b)}
 .sw small{font-size:var(--t-s);color:var(--mute)}
-.sw i{flex:none;width:51px;height:31px;border-radius:16px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:background var(--fast)}
+.sw i{flex:none;width:51px;height:31px;border-radius:16px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--track-line);position:relative;transition:background var(--fast)}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.2);transition:transform var(--fast) var(--ease)}
 .sw[aria-checked=true] i{background:var(--brand);box-shadow:none}
 .sw[aria-checked=true] i::after{transform:translateX(20px)}
@@ -446,15 +453,15 @@ const ICON = {
 // Order is the order in the bar. Shapes with class "f" fill in when the tab is active; "d" are
 // detail lines that switch to the bar color so they stay visible on a filled shape.
 // To build out a tab, give it a render() and its own <main id="..."> markup; tabs without one
-// get the "Coming soon" screen.
+// get the "Coming soon" screen. A tab with go() is an action instead of a screen.
 const TABS = [
   { id: "study", label: "Study", icon: '<path class="f" d="M12 6.8C10.2 5.4 7.4 4.8 4 5.2v13.3c3.4-.4 6.2.2 8 1.6 1.8-1.4 4.6-2 8-1.6V5.2c-3.4-.4-6.2.2-8 1.6z"/><path class="d" d="M12 6.8v13.3"/>' },
-  { id: "speak", label: "Talk", icon: '<path class="f" d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path class="d" d="M8 9.5h8M8 12.5h5"/>' },
+  { id: "speak", label: "Talk", icon: '<path class="f" d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path class="d" d="M8 9.5h8M8 12.5h5"/>', go: () => openMission(nextConversation().id) },
   { id: "home", label: "Home", icon: '<path class="f" d="M4 10.2L12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', render: () => renderHome() },
   { id: "words", label: "Words", icon: '<rect class="f" x="3.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8 4h10.5A1.5 1.5 0 0 1 20 5.5V16"/>' },
   { id: "profile", label: "Profile", icon: '<circle class="f" cx="12" cy="8.2" r="3.7"/><path class="f" d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6z"/>' }
 ];
-$("phs").innerHTML = TABS.filter(t => !$(t.id)).map(t => `<main id="${t.id}" class="scr ph" hidden aria-labelledby="${t.id}H"><div><div class="ic">${svg(t.icon)}</div><h1 id="${t.id}H">${t.label}</h1><p>Coming soon</p></div></main>`).join("");
+$("phs").innerHTML = TABS.filter(t => !t.go && !$(t.id)).map(t => `<main id="${t.id}" class="scr ph" hidden aria-labelledby="${t.id}H"><div><div class="ic">${svg(t.icon)}</div><h1 id="${t.id}H">${t.label}</h1><p>Coming soon</p></div></main>`).join("");
 $("tabbar").innerHTML = TABS.map(t => `<button class="tab${t.id === "home" ? " home" : ""}" data-tab="${t.id}">${t.id === "home" ? `<span class="orb">${svg(t.icon)}</span>` : svg(t.icon)}<span>${t.label}</span></button>`).join("");
 
 const TOPICS = [
@@ -493,6 +500,7 @@ const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 let ME = LS.get("h_me", null);                 // { name, code, vid }
 let WORDS = LS.get(LANG.keys + "words", []), SESS = LS.get(LANG.keys + "sess", []);
 let S = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
+if (typeof S.done !== "boolean") S.done = !(S.screen === "talk" && S.turns && S.turns.length);
 let busy = false;
 const saveLive = () => LS.set(LANG.keys + "live", S);
 
@@ -538,7 +546,7 @@ function errText(e) {
 }
 
 // ---------- screens ----------
-const SCREENS = ["gate", "talk", "wrap", ...TABS.map(t => t.id)];
+const SCREENS = ["gate", "talk", "wrap", ...TABS.filter(t => !t.go).map(t => t.id)];
 const NO_BAR = ["gate", "talk"];
 function show(name) {
   S.screen = name;
@@ -557,14 +565,17 @@ function suggested() {
   const last = new Map(); for (const s of SESS) last.set(s.mission, Math.max(last.get(s.mission) || 0, s.at || 0));
   return MISSIONS.find(m => !last.has(m.id)) || [...MISSIONS].sort((a, b) => last.get(a.id) - last.get(b.id))[0];
 }
+// One answer for both the featured card and the Talk tab.
+const unfinished = () => !S.done && S.turns.some(t => t.who !== "sys") ? mission() || null : null;
+const nextConversation = () => unfinished() || suggested();
 function greeting() { const h = new Date().getHours(); return h < 5 ? "Hi" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
 function renderHome() {
   const first = String(ME?.name || "").trim().split(/\s+/)[0];
   $("hello").textContent = first ? `${greeting()}, ${first}` : greeting();
   $("demo").hidden = !!LS.get(LANG.keys + "nodemo", false) || SESS.length > 0;
-  const f = suggested();
-  $("feat").innerHTML = `<div class="who"><b>${esc(f.roleZh)}</b><span>${esc(f.role)}</span></div><h2>${esc(f.title)}</h2><p>${esc(f.setup)}</p>
-    <button class="btn main wide" data-m="${f.id}">${ICON.mic}Start talking</button>`;
+  const f = nextConversation(), done = SESS.some(s => s.mission === f.id);
+  $("feat").innerHTML = `<div class="who"><b>${esc(f.roleZh)}</b><span>${esc(f.role)}</span>${done ? `<span class="done">${ICON.check}Done</span>` : ""}</div><h2>${esc(f.title)}</h2><p>${esc(f.setup)}</p>
+    <button class="btn main wide" data-m="${f.id}">${ICON.mic}${unfinished() ? "Keep talking" : "Start talking"}</button>`;
   if (topicIx < 0) topicIx = Math.max(0, TOPICS.findIndex(t => t.missions.includes(f)));
   renderTopic(false);
   const due = dueWords();
@@ -586,10 +597,10 @@ function renderHome() {
   renderInstall();
 }
 function renderTopic(animate) {
-  const doneIds = new Set(SESS.map(s => s.mission));
+  const doneIds = new Set(SESS.map(s => s.mission)), featId = nextConversation().id;
   $("topicTabs").innerHTML = TOPICS.map((t, i) => `<button role="tab" id="tt${i}" aria-selected="${i === topicIx}" aria-controls="topics" tabindex="${i === topicIx ? 0 : -1}" data-t="${i}">${esc(t.name)}</button>`).join("");
   $("topics").setAttribute("aria-labelledby", "tt" + topicIx);
-  $("topics").innerHTML = TOPICS[topicIx].missions.map(m => `<li><button class="conv" data-m="${m.id}"><span class="t">${esc(m.title)}</span>
+  $("topics").innerHTML = TOPICS[topicIx].missions.filter(m => m.id !== featId).map(m => `<li><button class="conv" data-m="${m.id}"><span class="t">${esc(m.title)}</span>
     <span class="w">With ${esc(m.role)} <b>${esc(m.roleZh)}</b>${doneIds.has(m.id) ? `<span class="done">${ICON.check}Done</span>` : ""}</span>
     <span class="d">${esc(m.setup)}</span>${ICON.chev}</button></li>`).join("");
   if (animate) { const ul = $("topics"); ul.classList.remove("swapin"); void ul.offsetWidth; ul.classList.add("swapin"); }
@@ -606,7 +617,8 @@ let deferred = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; renderInstall(); });
 function renderInstall() {
   const el = $("install");
-  if (standalone() || LS.get("h_noinstall", false)) { el.hidden = true; return; }
+  const anyDone = SESS.length || LS.get(LANG.id === "te" ? "h_sess" : "h_te_sess", []).length;
+  if (!anyDone || standalone() || LS.get("h_noinstall", false)) { el.hidden = true; return; }
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (deferred) { el.hidden = false; el.innerHTML = `<span>Open Heritage like an app.</span><button class="mini" id="instGo">Add to Home Screen</button><button class="ib" id="instNo" aria-label="Not now">${ICON.x}</button>`; }
   else if (ios) { el.hidden = false; el.innerHTML = `<span>Add to your Home Screen: tap Share in Safari, then <b>Add to Home Screen</b>.</span><button class="ib" id="instNo" aria-label="Dismiss">${ICON.x}</button>`; }
@@ -657,12 +669,15 @@ function setHeader() {
   $("tRole").innerHTML = `With ${esc(m.role)} · <b>${esc(m.roleZh)}</b>`;
 }
 function startMission(id) {
-  S.mid = id; S.turns = []; S.swaps = []; S.back = [];
+  S.mid = id; S.turns = []; S.swaps = []; S.back = []; S.done = false;
   setHeader(); $("hint").hidden = true;
   show("talk"); renderLog(); setControls();
   log("start", id);
   aiTurn("open");
 }
+// Pick up where it stopped: same messages and settings, no new opening line, no second "start" log.
+function resumeMission() { setHeader(); $("hint").hidden = true; show("talk"); renderLog(); setControls(); }
+const openMission = id => { const u = unfinished(); u && u.id === id ? resumeMission() : startMission(id); };
 const markEnglish = text => esc(text).replace(/[A-Za-z][A-Za-z'’\- ]*[A-Za-z]|[A-Za-z]/g, w => `<mark>${w}</mark>`);
 function renderLog() {
   const box = $("log"), m = mission();
@@ -862,6 +877,7 @@ function finish() {
   stopSay(); if (listening && rec) { const r = rec; rec = null; micUI(false); try { r.abort(); } catch (e) {} }
   if (recState) { stopRecording(); micUI(false); }
   const spoke = S.turns.filter(t => t.who === "me").length;
+  S.done = true;
   if (!spoke) { show("home"); return; }
   const pct = langShare(), today = dayKey(new Date());
   let fresh = 0;
@@ -906,8 +922,11 @@ $("gateForm").addEventListener("submit", async e => {
 });
 
 // ---------- events ----------
-$("tabbar").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b && b.dataset.tab !== S.screen) show(b.dataset.tab); });
-$("home").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) startMission(b.dataset.m); });
+$("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"), t = b && TABS.find(x => x.id === b.dataset.tab);
+  if (!t) return; if (t.go) t.go(); else if (t.id !== S.screen) show(t.id);
+});
+$("home").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) openMission(b.dataset.m); });
 $("log").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true, mission()?.role);
@@ -951,7 +970,7 @@ setTyping(micOff);
 if (!ME) show("gate");
 else {
   log("open");
-  if (S.screen === "talk" && mission() && S.turns.length) { setHeader(); show("talk"); renderLog(); setControls(); }
+  if (S.screen === "talk" && unfinished()) resumeMission();
   else show("home");
 }
 }
