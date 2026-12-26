@@ -565,6 +565,13 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .fbmeta span{flex:none;margin-top:var(--s2);font-size:var(--t-xs);color:var(--mute);font-weight:600}
 .fbmeta+.btn{margin-top:var(--s3)}
 .formmsg.ok{color:var(--ok)}
+.sheetp{color:var(--mute);font-size:var(--t-m)}
+.sheet .btn+.btn{margin-top:var(--s3)}
+.btn.danger{color:var(--brand-ink);border-color:currentColor}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe-b) + var(--s4));z-index:6;display:flex;align-items:center;gap:var(--s3);width:max-content;max-width:calc(min(100vw,var(--colw)) - 2 * var(--pad));min-height:48px;padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-m);background:var(--ink);color:var(--bg);font-size:var(--t-m);font-weight:600;box-shadow:var(--sh-3);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity var(--fast),transform var(--fast) var(--ease),visibility 0s var(--fast)}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity var(--fast),transform var(--fast) var(--ease)}
+.toast span{padding:var(--s1) 0}
+.toast .mini{min-height:36px;background:var(--bg);color:var(--ink);border:0}
 .linkbtn{display:block;margin:var(--s2) auto 0;min-height:44px;padding:0 var(--s3);border:0;background:none;color:var(--mute);font-size:var(--t-s);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .linkbtn:active{color:var(--ink)}
 .srow .own{font-family:var(--zh);font-weight:500;color:var(--mute);margin-left:6px}
@@ -642,6 +649,15 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
   <div class="fbmeta"><p class="formmsg" id="fbMsg" role="status"></p><span id="fbCount">0 of 500</span></div>
   <button class="btn main wide" id="fbSend" disabled>Send</button>
 </dialog>
+
+<dialog class="sheet" id="resetSheet" aria-labelledby="resetH" aria-describedby="resetP">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shd"><h2 id="resetH">Reset your Mandarin progress?</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="sheetp" id="resetP"></p>
+  <button class="btn wide danger" id="resetGo">Delete my Mandarin progress</button>
+  <button class="btn main wide" id="resetNo" data-close>Cancel</button>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button class="mini" id="toastUndo" hidden>Undo</button></div>
 
 <!-- WRAP-UP -->
 <style>
@@ -1123,6 +1139,38 @@ $("fbSend").addEventListener("click", () => {
 });
 $("setFb").addEventListener("click", openFb);
 $("wFb").addEventListener("click", openFb);
+
+// ---------- toast: a short message, with Undo when there's something to undo ----------
+let toastTimer = 0, toastUndo = null;
+function toast(text, undo) {
+  clearTimeout(toastTimer); toastUndo = undo || null;
+  $("toastT").textContent = text; $("toastUndo").hidden = !undo; $("toast").classList.add("on");
+  toastTimer = setTimeout(hideToast, undo ? 5000 : 2500);
+}
+function hideToast() { clearTimeout(toastTimer); toastUndo = null; $("toast").classList.remove("on"); $("toastT").textContent = ""; $("toastUndo").hidden = true; }
+$("toastUndo").addEventListener("click", () => { const u = toastUndo; hideToast(); if (u) u(); });
+
+// ---------- reset: this language only, by an exact list of keys (the two languages' keys can overlap, so never by prefix) ----------
+const RESET_KEYS = ["words", "sess", "scenes", "read", "live", "scene", "lesson"].map(k => LANG.keys + k);
+const OTHER_LANG = LANG.id === "te" ? "Mandarin" : "Telugu";
+$("setReset").addEventListener("click", () => {
+  $("resetH").textContent = `Reset your ${LANG.name} progress?`;
+  $("resetP").textContent = `This deletes your saved ${LANG.name} words, finished conversations and scenes, reading lessons, and anything you left unfinished, from this phone. Your ${OTHER_LANG} progress, your name and your settings stay. This can't be undone.`;
+  $("resetGo").textContent = `Delete my ${LANG.name} progress`;
+  openSheet("resetSheet"); $("resetNo").focus();
+});
+$("resetGo").addEventListener("click", () => {
+  stopSay(); hideToast();
+  // clear what's in memory first, so nothing old gets saved back
+  WORDS = []; SESS = []; SCENE_LOG = []; READ = { done: {}, days: [] }; RUN = null; FC = null; topicIx = -1;
+  for (const st of [CONV, SCN]) { Object.assign(st, { mid: null, turns: [], swaps: [], back: [], done: true }); delete st.noVoiceNote; }
+  SCN.goals = []; S = CONV;
+  $("resetSheet").close();
+  show("home");
+  for (const k of RESET_KEYS) { try { localStorage.removeItem(k); } catch (e) {} }
+  saveState(CONV); // an empty conversation that only keeps the reply settings (read aloud, pinyin, English)
+  toast("Progress reset");
+});
 
 // ---------- settings ----------
 const THEMES = ["auto", "light", "dark"];
