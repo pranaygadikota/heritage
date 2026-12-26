@@ -537,6 +537,8 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .shd{display:flex;align-items:center;gap:var(--s2);margin:-6px -10px var(--s2) 0}
 .shd h2{flex:1;margin:0}
 .sheet .vlist{background:var(--surface2);box-shadow:none;margin-top:var(--s2)}
+.formmsg{min-height:20px;margin-top:var(--s2);font-size:var(--t-s);color:var(--brand-ink)}
+.sheet .two .btn{margin-top:var(--s3)}
 .srow .own{font-family:var(--zh);font-weight:500;color:var(--mute);margin-left:6px}
 .sw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:60px;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 .sw span{flex:1;display:grid}
@@ -592,6 +594,16 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
   <div class="grab" aria-hidden="true"></div>
   <div class="shd"><h2 id="langSheetH">Language</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <ul class="vlist" id="langSheetList" role="radiogroup" aria-labelledby="langSheetH"></ul>
+</dialog>
+
+<dialog class="sheet" id="nameSheet" aria-labelledby="nameSheetH">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shd"><h2 id="nameSheetH">Your name</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form id="nameForm" novalidate>
+    <label class="field" for="nameIn">First name<input id="nameIn" autocomplete="given-name" maxlength="30" aria-describedby="nameMsg"></label>
+    <p class="formmsg" id="nameMsg" role="status"></p>
+    <div class="two"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn main">Save</button></div>
+  </form>
 </dialog>
 
 <!-- WRAP-UP -->
@@ -1027,6 +1039,17 @@ function switchLang(id) {
 for (const id of ["setLang", "langSheetList"]) $(id).addEventListener("click", e => { const b = e.target.closest("[data-lang-go]"); if (b) switchLang(b.dataset.langGo); });
 $("langPill").addEventListener("click", () => { $("langSheetList").innerHTML = langRows(); openSheet("langSheet"); });
 $("langPill").setAttribute("aria-label", `Language: ${LANG.name}. Change language`);
+
+// ---------- your name: only the name changes in the saved sign-in; tester code and visitor id stay exactly the same ----------
+$("setName").addEventListener("click", () => { $("nameIn").value = String(ME?.name || ""); $("nameMsg").textContent = ""; openSheet("nameSheet"); $("nameIn").focus(); $("nameIn").select(); });
+$("nameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("nameIn").value.trim().replace(/\s+/g, " ").slice(0, 30);
+  if (!name) { $("nameMsg").textContent = "Enter at least one letter."; $("nameIn").focus(); return; }
+  const saved = LS.get("h_me", null) || ME; saved.name = name; LS.set("h_me", saved); ME = saved;
+  renderSettings(); renderHome(); renderProfile();
+  $("nameSheet").close();
+});
 
 // ---------- settings ----------
 const THEMES = ["auto", "light", "dark"];
