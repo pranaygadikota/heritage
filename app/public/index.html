@@ -132,7 +132,6 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .brandrow .logo{width:32px;height:32px;flex:none}
 .brandrow .lang{margin-left:auto}
 #hello{font-size:var(--t-xl);font-weight:800;margin-top:var(--s4)}
-#helloSub{color:var(--mute);font-size:var(--t-m);margin-top:2px}
 .lang{flex:none;font-size:var(--t-xs);font-weight:700;padding:5px 10px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--mute)}
 .banner{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:6px 6px 6px var(--s4);border-radius:var(--r-m);background:var(--surface2);font-size:var(--t-s);line-height:1.35;color:var(--ink)}
 .banner>span{flex:1}
@@ -177,26 +176,8 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .conv .w b{font:600 var(--t-m)/1.3 var(--zh);color:var(--brand-ink)}
 .conv .w .done{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-weight:700;font-size:var(--t-xs)}
 .conv .w .done svg{width:14px;height:14px;stroke-width:2.4}
-.conv .d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-s);color:var(--mute);line-height:1.4;margin-top:2px}
-.conv>svg{grid-row:1/span 3;grid-column:2;color:var(--mute);width:20px;height:20px}
+.conv>svg{grid-row:1/span 2;grid-column:2;color:var(--mute);width:20px;height:20px}
 
-.prog{margin-top:var(--s5);padding:var(--s4)}
-.prog h3{font-size:var(--t-m);font-weight:700;display:flex;justify-content:space-between;gap:var(--s2)}
-.prog h3 small{font-size:var(--t-s);color:var(--mute);font-weight:600}
-.prog p{font-size:var(--t-s);color:var(--mute);margin-top:var(--s1);line-height:1.4}
-.prog hr{border:0;border-top:1px solid var(--line);margin:var(--s4) 0}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:var(--s3)}
-.day{display:grid;justify-items:center;gap:4px;font-size:var(--t-xs);color:var(--mute);font-weight:600}
-.day i{width:30px;height:30px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--on-brand)}
-.day i svg{width:16px;height:16px;stroke-width:2.6;visibility:hidden}
-.day.on i{background:var(--brand)}
-.day.on i svg{visibility:visible}
-.day.today{color:var(--ink);font-weight:800}
-.day.today i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--brand-ink)}
-.chips{display:flex;gap:var(--s2);margin:var(--s3) calc(-1 * var(--s4)) 0;padding:0 var(--s4) 2px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:grid;padding:8px 12px;border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-xs);font-weight:600;line-height:1.3;max-width:200px}
-.chip b{font:700 18px/1.35 var(--zh);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <main id="home" class="scr tabbed" hidden>
   <header class="brandrow">
@@ -204,7 +185,6 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
     <span class="lang" id="langPill">Mandarin</span>
   </header>
   <h1 id="hello">Hi there</h1>
-  <p id="helloSub">Pick a conversation and say it out loud.</p>
   <div id="install" class="banner" hidden></div>
   <section id="demo" class="card demo" aria-labelledby="demoH" hidden>
     <div class="hd"><h2 id="demoH">Stuck on a word? Say it in English.</h2><button class="ib" id="demoX" aria-label="Dismiss example"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -214,14 +194,46 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
   <section class="card feat" id="feat" aria-label="Suggested conversation"></section>
   <div class="seg" role="tablist" aria-label="Conversation topics" id="topicTabs"></div>
   <ul class="convs" id="topics" role="tabpanel"></ul>
-  <section class="card prog" aria-label="Your progress">
+</main>
+
+<!-- TAB PAGES: shared layout for Study, Vocab and Profile -->
+<style>
+.page{padding:calc(var(--safe-t) + var(--s5)) var(--pad) 0}
+.page>header h1{font-size:var(--t-xxl);font-weight:800}
+.page>header p{color:var(--mute);font-size:var(--t-m);margin-top:2px}
+.page h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s6);display:flex;align-items:baseline;gap:var(--s2)}
+.page h2 small{font-size:var(--t-s);color:var(--mute);font-weight:700}
+.page .sub{color:var(--mute);font-size:var(--t-s);margin-top:2px}
+.prog{margin-top:var(--s5);padding:var(--s4)}
+.prog h3{font-size:var(--t-m);font-weight:700;display:flex;justify-content:space-between;gap:var(--s2)}
+.prog h3 small{font-size:var(--t-s);color:var(--mute);font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:var(--s3)}
+.day{display:grid;justify-items:center;gap:4px;font-size:var(--t-xs);color:var(--mute);font-weight:600}
+.day i{width:30px;height:30px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--on-brand)}
+.day i svg{width:16px;height:16px;stroke-width:2.6;visibility:hidden}
+.day.on i{background:var(--brand)}
+.day.on i svg{visibility:visible}
+.day.today{color:var(--ink);font-weight:800}
+.day.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.chip{display:grid;padding:8px 12px;border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-xs);font-weight:600;line-height:1.3;max-width:100%}
+.chip b{font:700 18px/1.35 var(--zh);color:var(--ink);overflow-wrap:anywhere}
+</style>
+
+<!-- VOCAB (tab id "words") -->
+<main id="words" class="scr tabbed page" hidden aria-labelledby="vocabH">
+  <header><h1 id="vocabH">Vocab</h1></header>
+  <h2>Words to bring back <small id="dueN"></small></h2>
+  <p class="sub" id="dueText"></p>
+  <div class="chips" id="dueWords"></div>
+</main>
+
+<!-- PROFILE -->
+<main id="profile" class="scr tabbed page" hidden aria-labelledby="profH">
+  <header><h1 id="profH">Profile</h1></header>
+  <section class="card prog" aria-label="Your last 7 days">
     <h3>Your last 7 days <small id="weekN"></small></h3>
     <div class="days" id="days"></div>
-    <p id="weekText" hidden></p>
-    <hr>
-    <h3>Words to bring back <small id="dueN"></small></h3>
-    <p id="dueText"></p>
-    <div class="chips" id="dueWords"></div>
   </section>
 </main>
 
@@ -458,8 +470,8 @@ const TABS = [
   { id: "study", label: "Study", icon: '<path class="f" d="M12 6.8C10.2 5.4 7.4 4.8 4 5.2v13.3c3.4-.4 6.2.2 8 1.6 1.8-1.4 4.6-2 8-1.6V5.2c-3.4-.4-6.2.2-8 1.6z"/><path class="d" d="M12 6.8v13.3"/>' },
   { id: "speak", label: "Talk", icon: '<path class="f" d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path class="d" d="M8 9.5h8M8 12.5h5"/>', go: () => openMission(nextConversation().id) },
   { id: "home", label: "Home", icon: '<path class="f" d="M4 10.2L12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', render: () => renderHome() },
-  { id: "words", label: "Words", icon: '<rect class="f" x="3.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8 4h10.5A1.5 1.5 0 0 1 20 5.5V16"/>' },
-  { id: "profile", label: "Profile", icon: '<circle class="f" cx="12" cy="8.2" r="3.7"/><path class="f" d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6z"/>' }
+  { id: "words", label: "Vocab", icon: '<rect class="f" x="3.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8 4h10.5A1.5 1.5 0 0 1 20 5.5V16"/>', render: () => renderVocab() },
+  { id: "profile", label: "Profile", icon: '<circle class="f" cx="12" cy="8.2" r="3.7"/><path class="f" d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6z"/>', render: () => renderProfile() }
 ];
 $("phs").innerHTML = TABS.filter(t => !t.go && !$(t.id)).map(t => `<main id="${t.id}" class="scr ph" hidden aria-labelledby="${t.id}H"><div><div class="ic">${svg(t.icon)}</div><h1 id="${t.id}H">${t.label}</h1><p>Coming soon</p></div></main>`).join("");
 $("tabbar").innerHTML = TABS.map(t => `<button class="tab${t.id === "home" ? " home" : ""}" data-tab="${t.id}">${t.id === "home" ? `<span class="orb">${svg(t.icon)}</span>` : svg(t.icon)}<span>${t.label}</span></button>`).join("");
@@ -578,6 +590,9 @@ function renderHome() {
     <button class="btn main wide" data-m="${f.id}">${ICON.mic}${unfinished() ? "Keep talking" : "Start talking"}</button>`;
   if (topicIx < 0) topicIx = Math.max(0, TOPICS.findIndex(t => t.missions.includes(f)));
   renderTopic(false);
+  renderInstall();
+}
+function renderVocab() {
   const due = dueWords();
   $("dueN").textContent = due.length ? String(due.length) : "";
   $("dueWords").innerHTML = due.map(w => `<span class="chip"><b>${esc(mainOf(w.zh, w.py))}</b>${esc(w.en)}</span>`).join("");
@@ -585,24 +600,19 @@ function renderHome() {
   $("dueText").textContent = due.length
     ? "Your family member will slip these into your next conversation. Try saying them yourself."
     : "Every English word you use lands here, then comes back in your next conversation.";
+}
+function renderProfile() {
   const days = new Set(SESS.map(s => s.day)), cells = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); cells.push({ k: dayKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), full: d.toLocaleDateString(undefined, { weekday: "long" }), today: i === 0 }); }
   $("days").innerHTML = cells.map(c => `<div class="day${days.has(c.k) ? " on" : ""}${c.today ? " today" : ""}" role="img" aria-label="${esc(c.full)}${c.today ? ", today" : ""}: ${days.has(c.k) ? "practiced" : "not practiced"}"><i>${ICON.check}</i><span aria-hidden="true">${esc(c.label)}</span></div>`).join("");
-  const n = cells.filter(c => days.has(c.k)).length, said = WORDS.filter(w => w.said).length;
-  $("weekN").textContent = `${n} of 7 days`;
-  $("weekText").hidden = false;
-  $("weekText").textContent = said
-    ? `You now say ${said} word${said === 1 ? "" : "s"} yourself that you used to say in English.`
-    : n ? "Nice. A few minutes a day is what makes words stick." : "Come back tomorrow. A few minutes a day is what makes words stick.";
-  renderInstall();
+  $("weekN").textContent = `${cells.filter(c => days.has(c.k)).length} of 7 days`;
 }
 function renderTopic(animate) {
   const doneIds = new Set(SESS.map(s => s.mission)), featId = nextConversation().id;
   $("topicTabs").innerHTML = TOPICS.map((t, i) => `<button role="tab" id="tt${i}" aria-selected="${i === topicIx}" aria-controls="topics" tabindex="${i === topicIx ? 0 : -1}" data-t="${i}">${esc(t.name)}</button>`).join("");
   $("topics").setAttribute("aria-labelledby", "tt" + topicIx);
   $("topics").innerHTML = TOPICS[topicIx].missions.filter(m => m.id !== featId).map(m => `<li><button class="conv" data-m="${m.id}"><span class="t">${esc(m.title)}</span>
-    <span class="w">With ${esc(m.role)} <b>${esc(m.roleZh)}</b>${doneIds.has(m.id) ? `<span class="done">${ICON.check}Done</span>` : ""}</span>
-    <span class="d">${esc(m.setup)}</span>${ICON.chev}</button></li>`).join("");
+    <span class="w">With ${esc(m.role)} <b>${esc(m.roleZh)}</b>${doneIds.has(m.id) ? `<span class="done">${ICON.check}Done</span>` : ""}</span>${ICON.chev}</button></li>`).join("");
   if (animate) { const ul = $("topics"); ul.classList.remove("swapin"); void ul.offsetWidth; ul.classList.add("swapin"); }
 }
 $("topicTabs").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b && +b.dataset.t !== topicIx) { topicIx = +b.dataset.t; renderTopic(true); $("tt" + topicIx).focus(); } });
