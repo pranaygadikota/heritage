@@ -215,17 +215,64 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .day.on i svg{visibility:visible}
 .day.today{color:var(--ink);font-weight:800}
 .day.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand-ink)}
-.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
-.chip{display:grid;padding:8px 12px;border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-xs);font-weight:600;line-height:1.3;max-width:100%}
-.chip b{font:700 18px/1.35 var(--zh);color:var(--ink);overflow-wrap:anywhere}
+.page>header.split{display:flex;align-items:center;gap:var(--s3)}
+.page>header.split>div{flex:1}
+.page>header.split .btn{min-height:44px;padding:0 var(--s4)}
+.empty{margin-top:var(--s6);padding:var(--s6) var(--s5);text-align:center}
+.empty p{color:var(--mute);font-size:var(--t-m);max-width:30ch;margin:0 auto var(--s4)}
+/* inset grouped list, like iOS Settings */
+.vlist{list-style:none;margin:var(--s3) 0 0;padding:0 var(--s4);background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.vrow{display:flex;align-items:center;gap:var(--s3);padding:12px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow .t{flex:1;display:grid}
+.vrow .zl{font:700 22px/1.3 var(--zh);overflow-wrap:anywhere}
+.vrow .py{font-size:var(--t-s);color:var(--brand-ink);font-weight:600;overflow-wrap:anywhere}
+.vrow .en{font-size:var(--t-s);color:var(--mute)}
+.vrow .play{width:44px;height:44px}
+.vrow .ok{flex:none;color:var(--ok)}
+/* flashcards */
+.fnav{display:flex;align-items:center;gap:var(--s3);padding:calc(var(--safe-t) + 6px) var(--s3) 6px}
+.pbar{flex:1;height:8px;border-radius:var(--r-pill);background:var(--surface2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--brand);border-radius:var(--r-pill);transition:width var(--med) var(--ease)}
+.fnav span{font-size:var(--t-s);font-weight:700;color:var(--mute);min-width:52px;text-align:right}
+.fbody{padding:var(--s4) var(--pad) calc(var(--safe-b) + var(--s6));display:grid;gap:var(--s4)}
+.fcard{display:grid;place-items:center;align-content:center;gap:var(--s2);min-height:300px;padding:var(--s6) var(--s5);border:0;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--sh-2);text-align:center;animation:pop var(--med) var(--ease)}
+.fcard .q{font-size:var(--t-m);color:var(--mute);font-weight:600}
+.fcard .en .q{display:block;margin-bottom:var(--s1)}
+.fcard .en{font-size:var(--t-xl);font-weight:800;line-height:1.25}
+.fcard .tap{margin-top:var(--s4);font-size:var(--t-s);color:var(--brand-ink);font-weight:700}
+.fcard .zl{font:700 40px/1.25 var(--zh);overflow-wrap:anywhere;margin-top:var(--s3)}
+.fcard .py{font-size:var(--t-l);color:var(--brand-ink);font-weight:600;overflow-wrap:anywhere}
+.fcard .play{margin-top:var(--s3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.fend{text-align:center;padding-top:var(--s7)}
+.fend h2{font-size:var(--t-xl);font-weight:800;justify-content:center;margin:0}
+.fend p{color:var(--mute);margin:var(--s2) 0 var(--s6)}
 </style>
 
 <!-- VOCAB (tab id "words") -->
 <main id="words" class="scr tabbed page" hidden aria-labelledby="vocabH">
-  <header><h1 id="vocabH">Vocab</h1></header>
-  <h2>Words to bring back <small id="dueN"></small></h2>
-  <p class="sub" id="dueText"></p>
-  <div class="chips" id="dueWords"></div>
+  <header class="split"><div><h1 id="vocabH">Vocab</h1><p id="vocabN"></p></div><button class="btn main" id="practice">Practice</button></header>
+  <section class="card empty" id="vocabEmpty" hidden>
+    <p>When you say an English word in a conversation, it lands here in your family's language, ready to practice.</p>
+    <button class="btn main" id="vocabGo"></button>
+  </section>
+  <section id="vPractice" aria-labelledby="vpH">
+    <h2 id="vpH">To practice <small id="vpN"></small></h2>
+    <p class="sub">Your family member slips these into your next conversations. Try saying them yourself.</p>
+    <ul class="vlist" id="vpList"></ul>
+  </section>
+  <section id="vGot" aria-labelledby="vgH">
+    <h2 id="vgH">You've got these <small id="vgN"></small></h2>
+    <p class="sub">You said these on your own in a conversation.</p>
+    <ul class="vlist" id="vgList"></ul>
+  </section>
+</main>
+
+<!-- FLASHCARDS (opened from Vocab) -->
+<main id="cards" class="scr" hidden aria-label="Practice">
+  <header class="fnav"><button class="ib" id="cardsX" aria-label="Close practice"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pbar" aria-hidden="true"><i id="cardsBar"></i></div><span id="cardsN"></span></header>
+  <div class="fbody" id="cardsBody"></div>
 </main>
 
 <!-- PROFILE -->
@@ -558,8 +605,8 @@ function errText(e) {
 }
 
 // ---------- screens ----------
-const SCREENS = ["gate", "talk", "wrap", ...TABS.filter(t => !t.go).map(t => t.id)];
-const NO_BAR = ["gate", "talk"];
+const SCREENS = ["gate", "talk", "wrap", "cards", ...TABS.filter(t => !t.go).map(t => t.id)];
+const NO_BAR = ["gate", "talk", "cards"];
 function show(name) {
   S.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
@@ -592,15 +639,52 @@ function renderHome() {
   renderTopic(false);
   renderInstall();
 }
+// Newest first: later "added" days first, and within a day, the word saved last.
+const byNewest = list => list.map((w, i) => [w, i]).sort((a, b) => (b[0].added || "").localeCompare(a[0].added || "") || b[1] - a[1]).map(x => x[0]);
+const vocabRow = w => `<li class="vrow"><div class="t"><span class="zl">${esc(mainOf(w.zh, w.py))}</span>${subOf(w.zh, w.py) ? `<span class="py">${esc(subOf(w.zh, w.py))}</span>` : ""}<span class="en">${esc(w.en)}</span></div>${w.said ? `<span class="ok" role="img" aria-label="You said this one yourself">${ICON.check}</span>` : ""}${hasVoice() ? `<button class="play" data-say="${esc(w.id)}" aria-label="Hear ${esc(mainOf(w.zh, w.py))}">${ICON.play}</button>` : ""}</li>`;
 function renderVocab() {
-  const due = dueWords();
-  $("dueN").textContent = due.length ? String(due.length) : "";
-  $("dueWords").innerHTML = due.map(w => `<span class="chip"><b>${esc(mainOf(w.zh, w.py))}</b>${esc(w.en)}</span>`).join("");
-  $("dueWords").hidden = !due.length;
-  $("dueText").textContent = due.length
-    ? "Your family member will slip these into your next conversation. Try saying them yourself."
-    : "Every English word you use lands here, then comes back in your next conversation.";
+  const todo = byNewest(WORDS.filter(w => !w.said)), got = byNewest(WORDS.filter(w => w.said));
+  $("vocabN").textContent = WORDS.length ? `${WORDS.length} word${WORDS.length === 1 ? "" : "s"} saved` : "";
+  $("practice").hidden = !WORDS.length;
+  $("vocabEmpty").hidden = !!WORDS.length;
+  $("vocabGo").innerHTML = `${ICON.mic}Start talking`;
+  $("vPractice").hidden = !todo.length; $("vGot").hidden = !got.length;
+  $("vpN").textContent = todo.length; $("vgN").textContent = got.length;
+  $("vpList").innerHTML = todo.map(vocabRow).join("");
+  $("vgList").innerHTML = got.map(vocabRow).join("");
 }
+
+// ---------- flashcards: English first, tap to reveal. Never marks a word as said. ----------
+let FC = null; // { deck: [ids], queue: [ids], pos, again: Set of ids already sent back, firstTry: count, flipped }
+function startCards() {
+  const deck = [...byNewest(WORDS.filter(w => !w.said)), ...byNewest(WORDS.filter(w => w.said))].slice(0, 10).map(w => w.id);
+  if (!deck.length) return;
+  FC = { deck, queue: [...deck], pos: 0, again: new Set(), firstTry: 0, flipped: false };
+  show("cards"); renderCards();
+}
+function renderCards() {
+  if (!FC) { show("words"); return; }
+  const total = FC.queue.length, done = FC.pos >= total, w = !done && WORDS.find(x => x.id === FC.queue[FC.pos]);
+  $("cardsBar").style.width = Math.round(100 * Math.min(FC.pos, total) / total) + "%";
+  $("cardsN").textContent = done ? "" : `${FC.pos + 1} of ${total}`;
+  if (done) {
+    $("cardsBody").innerHTML = `<div class="fend"><h2>Nice practice.</h2><p>You knew ${FC.firstTry} of ${FC.deck.length} on the first try.</p><button class="btn main wide" id="cardsDone">Done</button></div>`;
+    $("cardsDone").onclick = () => { FC = null; show("words"); };
+    return;
+  }
+  const word = esc(mainOf(w.zh, w.py)), sub = subOf(w.zh, w.py);
+  $("cardsBody").innerHTML = FC.flipped
+    ? `<div class="fcard" aria-live="polite"><span class="q">${esc(w.en)}</span><span class="zl">${word}</span>${sub ? `<span class="py">${esc(sub)}</span>` : ""}${hasVoice() ? `<button class="play" id="cardSay" aria-label="Hear ${word}">${ICON.play}</button>` : ""}</div>
+       <div class="two"><button class="btn" id="cardAgain">Again</button><button class="btn main" id="cardGot">Got it</button></div>`
+    : `<button class="fcard" id="cardFlip"><span class="en"><span class="q">How do you say</span> ${esc(w.en)}?</span><span class="tap">Tap to see it</span></button>`;
+  const flip = $("cardFlip"); if (flip) { flip.onclick = () => { FC.flipped = true; renderCards(); $("cardGot").focus(); }; flip.focus(); return; }
+  if ($("cardSay")) $("cardSay").onclick = () => sayWord(w.zh);
+  $("cardGot").onclick = () => { if (!FC.again.has(w.id)) FC.firstTry++; next(); };
+  // a missed card comes back once, at the end
+  $("cardAgain").onclick = () => { if (!FC.again.has(w.id)) { FC.again.add(w.id); FC.queue.push(w.id); } next(); };
+  function next() { FC.pos++; FC.flipped = false; renderCards(); }
+}
+
 function renderProfile() {
   const days = new Set(SESS.map(s => s.day)), cells = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); cells.push({ k: dayKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), full: d.toLocaleDateString(undefined, { weekday: "long" }), today: i === 0 }); }
@@ -668,7 +752,16 @@ function say(text, force, who) {
     ss.speak(u);
   } catch (e) {}
 }
-try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+// Is there a voice for this language on this phone? Without one (common for Telugu), audio buttons
+// are hidden and the romanized text does the job instead.
+function langVoices() {
+  try { const all = speechSynthesis.getVoices(), base = LANG.code.split("-")[0];
+    const vs = all.filter(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase());
+    return vs.length ? vs : all.filter(v => v.lang.toLowerCase().startsWith(base)); } catch (e) { return []; }
+}
+const hasVoice = () => langVoices().length > 0;
+const sayWord = text => { if (hasVoice()) say(text, true); };
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { const t = TABS.find(x => x.id === S.screen); if (t && t.render) t.render(); if (S.screen === "cards") renderCards(); if (typeof renderLesson === "function" && S.screen === "lesson") renderLesson(); }); } catch (e) {}
 // iPhones only allow speech after a tap, so unlock it on the first one.
 document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
 
@@ -937,6 +1030,10 @@ $("tabbar").addEventListener("click", e => {
   if (!t) return; if (t.go) t.go(); else if (t.id !== S.screen) show(t.id);
 });
 $("home").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) openMission(b.dataset.m); });
+$("words").addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) { const w = WORDS.find(x => x.id === b.dataset.say); if (w) sayWord(w.zh); } });
+$("practice").addEventListener("click", startCards);
+$("vocabGo").addEventListener("click", () => openMission(nextConversation().id));
+$("cardsX").addEventListener("click", () => { FC = null; show("words"); });
 $("log").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true, mission()?.role);
