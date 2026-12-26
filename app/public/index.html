@@ -176,6 +176,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .conv .w b{font:600 var(--t-m)/1.3 var(--zh);color:var(--brand-ink)}
 .conv .w .done{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-weight:700;font-size:var(--t-xs)}
 .conv .w .done svg{width:14px;height:14px;stroke-width:2.4}
+.conv .w .going{color:var(--brand-ink);font-weight:700;font-size:var(--t-xs)}
 .conv>svg{grid-row:1/span 2;grid-column:2;color:var(--mute);width:20px;height:20px}
 
 </style>
@@ -302,6 +303,9 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
   <header><h1 id="studyH">Learn to read</h1><p id="readN"></p></header>
   <div class="pbar big" aria-hidden="true"><i id="readBar"></i></div>
   <ol class="lessons" id="lessons"></ol>
+  <h2 id="scenesH">Scenes</h2>
+  <p class="sub" id="scenesSub"></p>
+  <ul class="convs" id="sceneList" aria-labelledby="scenesH"></ul>
 </main>
 
 <!-- READING LESSON (opened from Study) -->
@@ -417,6 +421,18 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 #send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
 #toMic{background:var(--surface);box-shadow:var(--sh-1)}
 
+/* scene goals checklist */
+.goals{flex:none;padding:var(--s2) var(--s4) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+.goals ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.goals li{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-s);font-weight:600;color:var(--mute)}
+.goals .ck{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--track-line);display:grid;place-items:center;color:var(--surface);transition:background var(--fast)}
+.goals .ck svg{width:13px;height:13px;stroke-width:3}
+.goals li.on{color:var(--ink)}
+.goals li.on .ck{background:var(--ok);box-shadow:none;animation:popIn .4s var(--ease)}
+.goals p{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-s);font-weight:700}
+.goals p svg{flex:none;width:20px;height:20px;fill:currentColor;stroke:none}
+.goals p.pop{animation:popIn .5s var(--ease)}
+
 /* settings sheet */
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,var(--colw));max-width:none;max-height:85dvh;border:0;padding:var(--s3) var(--pad) calc(var(--safe-b) + var(--s5));border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--surface);color:var(--ink);box-shadow:var(--sh-3)}
 dialog.sheet[open]{animation:sheetIn var(--med) var(--ease)}
@@ -441,6 +457,7 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
     <button class="ib" id="opts" aria-label="Conversation settings" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button id="end">End</button>
   </header>
+  <div class="goals" id="goals" hidden><ul id="goalList" aria-label="Scene goals"></ul><p id="goalDone" role="status" hidden></p></div>
   <div id="log" aria-live="polite"></div>
   <div class="dock">
     <div class="hint" id="hint" role="status" hidden></div>
@@ -603,6 +620,21 @@ const TOPICS_TE = [
 ];
 if (LANG.id === "te") TOPICS.splice(0, TOPICS.length, ...TOPICS_TE);
 const MISSIONS = TOPICS.flatMap(t => t.missions);
+// Scenes: short role-plays on the Study tab. Prompts live in chat.mjs; goal ids must match it.
+const SCENES = {
+  zh: [
+    { id: "boba", title: "Order at a boba shop", role: "Cashier", roleZh: "店员", setup: "You're at the counter. Order a drink the way you like it.",
+      goals: [{ id: "greet", en: "Say hello" }, { id: "order", en: "Order a drink" }, { id: "sweet", en: "Say how sweet you want it" }] },
+    { id: "fruit", title: "Buy fruit at the market", role: "Fruit seller", roleZh: "老板", setup: "You stop at a fruit stall. Get what you came for.",
+      goals: [{ id: "ask", en: "Ask for a fruit" }, { id: "price", en: "Ask how much it is" }, { id: "thanks", en: "Say thank you" }] }
+  ],
+  te: [
+    { id: "tiffin", title: "Order at a tiffin place", role: "Anna", roleZh: "అన్న", setup: "Breakfast at a busy tiffin center. Get what you're hungry for.",
+      goals: [{ id: "greet", en: "Say hello" }, { id: "order", en: "Order a tiffin" }, { id: "price", en: "Ask how much it is" }] },
+    { id: "veggies", title: "Buy vegetables at the market", role: "Vegetable seller", roleZh: "ఆంటీ", setup: "You're buying vegetables for the week.",
+      goals: [{ id: "ask", en: "Ask for a vegetable" }, { id: "price", en: "Ask the price" }, { id: "bargain", en: "Ask for a better price" }] }
+  ]
+}[LANG.id];
 
 // ================= READING LESSONS: all "Learn to read" content =================
 // One list per language, in unlock order, 5 items per lesson.
@@ -693,16 +725,23 @@ const LESSONS = READING[LANG.id];
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let ME = LS.get("h_me", null);                 // { name, code, vid }
 let WORDS = LS.get(LANG.keys + "words", []), SESS = LS.get(LANG.keys + "sess", []);
-let S = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
-if (typeof S.done !== "boolean") S.done = !(S.screen === "talk" && S.turns && S.turns.length);
+const CONV = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
+if (typeof CONV.done !== "boolean") CONV.done = !(CONV.screen === "talk" && CONV.turns && CONV.turns.length);
+// A scene in progress is kept apart from the conversation, so neither one overwrites the other.
+const SCN = Object.assign({ screen: "study", mid: null, turns: [], swaps: [], back: [], goals: [], done: true }, LS.get(LANG.keys + "scene", null) || {}, { kind: "scene" });
+if (!Array.isArray(SCN.goals)) SCN.goals = [];
+let S = CONV;   // whichever of the two is on screen
+let SCENE_LOG = LS.get(LANG.keys + "scenes", []); // finished scenes: { id, at, day, scene, goals, turns }
 // reading progress: { done: { lessonId: day first finished }, days: [days a lesson was finished] }
 let READ = LS.get(LANG.keys + "read", null) || { done: {}, days: [] };
 let RUN = LS.get(LANG.keys + "lesson", null); // the lesson in progress, so a reload picks it up
 let busy = false;
-const saveLive = () => LS.set(LANG.keys + "live", S);
+const saveState = st => LS.set(LANG.keys + (st.kind === "scene" ? "scene" : "live"), st);
+const saveLive = () => saveState(S);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const mission = () => MISSIONS.find(m => m.id === S.mid);
+const missionOf = st => (st.kind === "scene" ? SCENES : MISSIONS).find(m => m.id === st.mid);
+const mission = () => missionOf(S);
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return "w" + h.toString(36); };
 const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 // Most Telugu heritage speakers can't read Telugu script, so Telugu shows romanized first.
@@ -746,6 +785,7 @@ function errText(e) {
 const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", ...TABS.filter(t => !t.go).map(t => t.id)];
 const NO_BAR = ["gate", "talk", "cards", "lesson"];
 function show(name) {
+  if (S.kind === "scene" && name !== "talk" && name !== "wrap") { S.screen = name; saveLive(); S = CONV; }
   S.screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
   $("tabbar").hidden = NO_BAR.includes(name);
@@ -763,7 +803,7 @@ function suggested() {
   return MISSIONS.find(m => !last.has(m.id)) || [...MISSIONS].sort((a, b) => last.get(a.id) - last.get(b.id))[0];
 }
 // One answer for both the featured card and the Talk tab.
-const unfinished = () => !S.done && S.turns.some(t => t.who !== "sys") ? mission() || null : null;
+const unfinished = (st = CONV) => !st.done && st.turns.some(t => t.who !== "sys") ? missionOf(st) || null : null;
 const nextConversation = () => unfinished() || suggested();
 function greeting() { const h = new Date().getHours(); return h < 5 ? "Hi" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
 function renderHome() {
@@ -856,6 +896,17 @@ function renderStudy() {
       <span class="num" aria-hidden="true">${done ? ICON.check : open ? i + 1 : ICON.lock}</span>
       <span class="t"><b>${esc(l.title)}</b><span class="pv">${l.items.map(x => esc(x.s)).join("  ")}</span></span>${open ? ICON.chev : ""}</button></li>`;
   }).join("");
+  renderScenes();
+}
+function renderScenes() {
+  const going = unfinished(SCN), best = new Map();
+  for (const c of SCENE_LOG) best.set(c.scene, Math.max(best.get(c.scene) || 0, c.goals || 0));
+  $("scenesSub").textContent = `Short role-plays. Get something done in ${LANG.name}.`;
+  $("sceneList").innerHTML = SCENES.map(sc => {
+    const live = going && going.id === sc.id, all = (best.get(sc.id) || 0) >= sc.goals.length;
+    return `<li><button class="conv" data-scene="${sc.id}"><span class="t">${esc(sc.title)}</span>
+      <span class="w">With ${esc(sc.role)} <b>${esc(sc.roleZh)}</b>${live ? `<span class="going">Keep going</span>` : all ? `<span class="done">${ICON.check}All 3 goals</span>` : `<span>3 goals</span>`}</span>${ICON.chev}</button></li>`;
+  }).join("");
 }
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const options = (n, i) => shuffle([i, ...shuffle([...Array(n).keys()].filter(x => x !== i)).slice(0, 3)]);
@@ -942,7 +993,7 @@ function renderInstall() {
 function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
 // Who is talking decides the voice: dads, uncles and grandpas get a male voice (or a lower pitch
 // when the phone only has one voice), grandparents talk a little slower.
-const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha)$/;
+const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha|Anna)$/;
 const OLD_ROLES = /^(Grandma|Grandpa|Ammamma|Thatha)$/;
 const MALE_VOICE = /\b(male|man|li-?mu|kangkang|yunxi|yunyang|yunjian|mohan|ravi|hemant|prabhat|aaron|daniel|fred)\b/i;
 const FEMALE_VOICE = /\b(female|woman|ting-?ting|yu-?shu|mei-?jia|sin-?ji|xiaoxiao|huihui|yaoyao|shruti|lekha|samantha|karen|victoria)\b/i;
@@ -987,9 +1038,22 @@ function setHeader() {
   const m = mission(); if (!m) return;
   $("tTitle").textContent = m.title;
   $("tRole").innerHTML = `With ${esc(m.role)} · <b>${esc(m.roleZh)}</b>`;
+  $("leave").setAttribute("aria-label", S.kind === "scene" ? "Back to Study" : "Back to Home");
+  renderGoals(false);
+}
+// the scene's three goals tick off as the learner does them; all three gets a small celebration
+function renderGoals(justFinished) {
+  const m = mission(), on = S.kind === "scene" && !!m;
+  $("goals").hidden = !on; if (!on) return;
+  const all = m.goals.every(g => S.goals.includes(g.id));
+  $("goalList").innerHTML = m.goals.map(g => { const d = S.goals.includes(g.id);
+    return `<li class="${d ? "on" : ""}"><span class="ck" aria-hidden="true">${d ? ICON.check : ""}</span>${esc(g.en)}<span class="sr">${d ? ": done" : ": not yet"}</span></li>`; }).join("");
+  const p = $("goalDone"); p.hidden = !all;
+  p.innerHTML = all ? `${svg('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}All three done in ${LANG.name}. Tap Done to see your words.` : "";
+  p.classList.toggle("pop", !!justFinished);
 }
 function startMission(id) {
-  S.mid = id; S.turns = []; S.swaps = []; S.back = []; S.done = false;
+  S = CONV; S.mid = id; S.turns = []; S.swaps = []; S.back = []; S.done = false;
   setHeader(); $("hint").hidden = true;
   show("talk"); renderLog(); setControls();
   log("start", id);
@@ -997,7 +1061,14 @@ function startMission(id) {
 }
 // Pick up where it stopped: same messages and settings, no new opening line, no second "start" log.
 function resumeMission() { setHeader(); $("hint").hidden = true; show("talk"); renderLog(); setControls(); }
-const openMission = id => { const u = unfinished(); u && u.id === id ? resumeMission() : startMission(id); };
+const openMission = id => { S = CONV; const u = unfinished(); u && u.id === id ? resumeMission() : startMission(id); };
+function startScene(id) {
+  S = SCN; Object.assign(SCN, { mid: id, turns: [], swaps: [], back: [], goals: [], done: false, showPy: CONV.showPy, showEn: CONV.showEn, voice: CONV.voice });
+  setHeader(); $("hint").hidden = true;
+  show("talk"); renderLog(); setControls();
+  aiTurn("open");
+}
+const openScene = id => { const u = unfinished(SCN); S = SCN; u && u.id === id ? resumeMission() : startScene(id); };
 const markEnglish = text => esc(text).replace(/[A-Za-z][A-Za-z'’\- ]*[A-Za-z]|[A-Za-z]/g, w => `<mark>${w}</mark>`);
 function renderLog() {
   const box = $("log"), m = mission();
@@ -1021,30 +1092,40 @@ function renderLog() {
   box.scrollTop = box.scrollHeight;
 }
 async function aiTurn(kind, last) {
+  const st = S; // the reply belongs to this conversation or scene, even if the user leaves meanwhile
   busy = true; renderLog(); setControls();
   try {
     const r = await ask(kind, last);
-    const me = S.turns[S.turns.length - 1];
+    const me = st.turns[st.turns.length - 1];
+    let justFinished = false;
     if (kind === "reply" && me && me.who === "me") {
       me.recast = String(r.recast || ""); me.rpy = String(r.recast_pinyin || ""); me.fix = String(r.fix || ""); me.sw = [];
       for (const s of (Array.isArray(r.swaps) ? r.swaps : [])) {
         if (!s || !s.zh || !s.en) continue;
         const sw = { en: String(s.en), zh: String(s.zh), py: String(s.pinyin || "") };
         me.sw.push(sw);
-        if (!S.swaps.some(x => x.zh === sw.zh)) S.swaps.push(sw);
+        if (!st.swaps.some(x => x.zh === sw.zh)) st.swaps.push(sw);
       }
       const due = dueWords();
-      for (const z of (Array.isArray(r.used_review) ? r.used_review : [])) if (z && !S.back.includes(String(z)) && due.some(w => w.zh === z)) S.back.push(String(z));
-      for (const w of due) if (me.text.includes(w.zh) && !S.back.includes(w.zh)) S.back.push(w.zh);
+      for (const z of (Array.isArray(r.used_review) ? r.used_review : [])) if (z && !st.back.includes(String(z)) && due.some(w => w.zh === z)) st.back.push(String(z));
+      for (const w of due) if (me.text.includes(w.zh) && !st.back.includes(w.zh)) st.back.push(w.zh);
+      // scenes: only goal ids this scene really has count
+      const sc = st.kind === "scene" && missionOf(st);
+      if (sc && Array.isArray(r.goals_done)) {
+        const before = st.goals.length;
+        for (const g of r.goals_done) if (typeof g === "string" && sc.goals.some(x => x.id === g) && !st.goals.includes(g)) st.goals.push(g);
+        justFinished = before < sc.goals.length && st.goals.length === sc.goals.length;
+      }
     }
     const t = { who: "ai", zh: String(r.reply || "…"), py: String(r.pinyin || ""), en: String(r.english || "") };
-    S.turns.push(t);
-    busy = false; renderLog(); setControls(); saveLive();
-    say(t.zh, false, mission()?.role);
+    st.turns.push(t);
+    busy = false; saveState(st);
+    if (st === S) { renderLog(); setControls(); renderGoals(justFinished); say(t.zh, false, missionOf(st)?.role); }
   } catch (e) {
     busy = false;
-    S.turns.push({ who: "sys", text: errText(e) });
-    renderLog(); setControls(); saveLive();
+    st.turns.push({ who: "sys", text: errText(e) });
+    saveState(st);
+    if (st === S) { renderLog(); setControls(); }
   }
 }
 function send(text) {
@@ -1198,7 +1279,8 @@ function finish() {
   if (recState) { stopRecording(); micUI(false); }
   const spoke = S.turns.filter(t => t.who === "me").length;
   S.done = true;
-  if (!spoke) { show("home"); return; }
+  const scene = S.kind === "scene";
+  if (!spoke) { show(scene ? "study" : "home"); return; }
   const pct = langShare(), today = dayKey(new Date());
   let fresh = 0;
   for (const s of S.swaps) {
@@ -1208,12 +1290,26 @@ function finish() {
     if (i >= 0) WORDS[i] = w; else WORDS.push(w);
   }
   for (const z of S.back) { const w = WORDS.find(x => x.zh === z); if (w) { w.said = true; w.saidOn = today; } }
-  log("done", `${S.mid} | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
-  SESS.push({ id: "s" + Date.now(), at: Date.now(), day: today, mission: S.mid, turns: spoke, share: pct, swaps: S.swaps.length, back: S.back.length });
-  LS.set(LANG.keys + "words", WORDS); LS.set(LANG.keys + "sess", SESS);
-
   const m = mission();
-  $("wTitle").textContent = pct >= 85 ? `That was almost all ${LANG.name}.` : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
+  if (scene) {
+    // scenes don't count as conversations: their own record and their own log event
+    SCENE_LOG.push({ id: "c" + Date.now(), at: Date.now(), day: today, scene: S.mid, goals: S.goals.length, turns: spoke });
+    LS.set(LANG.keys + "scenes", SCENE_LOG);
+    log("scene_done", `${S.mid} | ${S.goals.length} of ${m.goals.length} goals | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words`);
+    LS.set(LANG.keys + "words", WORDS);
+  } else {
+    log("done", `${S.mid} | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
+    SESS.push({ id: "s" + Date.now(), at: Date.now(), day: today, mission: S.mid, turns: spoke, share: pct, swaps: S.swaps.length, back: S.back.length });
+    LS.set(LANG.keys + "words", WORDS); LS.set(LANG.keys + "sess", SESS);
+  }
+  saveLive();
+
+  const goalsDone = scene ? S.goals.length : 0;
+  $("wTitle").textContent = scene
+    ? (goalsDone === m.goals.length ? "Scene complete. All three done." : goalsDone ? `You got ${goalsDone} of ${m.goals.length} goals.` : "Good start. Every try counts.")
+    : pct >= 85 ? `That was almost all ${LANG.name}.` : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
+  $("home2").textContent = scene ? "Back to Study" : "Pick another conversation";
+  $("again").textContent = scene ? "Do this scene again" : "Do this one again";
   $("wSub").textContent = `${m.title}: you spoke ${spoke} time${spoke === 1 ? "" : "s"}${fresh ? ` and picked up ${fresh} new word${fresh === 1 ? "" : "s"}` : ""}.`;
   $("wShare").textContent = `About ${pct}% ${LANG.name}`;
   $("wBar").style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { $("wBar").style.width = pct + "%"; }));
@@ -1266,15 +1362,16 @@ $("hintBtn2").addEventListener("click", getHint);
 $("typeBtn").addEventListener("click", () => setTyping(true, true));
 $("toMic").addEventListener("click", () => { $("draft").blur(); setTyping(false); });
 $("end").addEventListener("click", finish);
-$("leave").addEventListener("click", () => { stopSay(); show("home"); });
-$("again").addEventListener("click", () => startMission(S.mid));
-$("home2").addEventListener("click", () => show("home"));
+$("leave").addEventListener("click", () => { stopSay(); show(S.kind === "scene" ? "study" : "home"); });
+$("again").addEventListener("click", () => S.kind === "scene" ? startScene(S.mid) : startMission(S.mid));
+$("home2").addEventListener("click", () => show(S.kind === "scene" ? "study" : "home"));
+$("sceneList").addEventListener("click", e => { const b = e.target.closest("[data-scene]"); if (b) openScene(b.dataset.scene); });
 $("opts").addEventListener("click", () => $("sheet").showModal());
 $("sheetDone").addEventListener("click", () => $("sheet").close());
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) $("sheet").close(); });
 for (const [id, key] of [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]]) {
   $(id).setAttribute("aria-checked", !!S[key]);
-  $(id).addEventListener("click", () => { S[key] = !S[key]; $(id).setAttribute("aria-checked", S[key]); if (key === "voice" && !S.voice) stopSay(); renderLog(); saveLive(); });
+  $(id).addEventListener("click", () => { const v = !S[key]; for (const st of [CONV, SCN]) { st[key] = v; saveState(st); } $(id).setAttribute("aria-checked", v); if (key === "voice" && !v) stopSay(); renderLog(); });
 }
 
 // ---------- language text ----------
@@ -1294,7 +1391,8 @@ setTyping(micOff);
 if (!ME) show("gate");
 else {
   log("open");
-  if (S.screen === "talk" && unfinished()) resumeMission();
+  if (SCN.screen === "talk" && unfinished(SCN)) { S = SCN; resumeMission(); }
+  else if (S.screen === "talk" && unfinished()) resumeMission();
   else if (S.screen === "lesson" && RUN) { show("lesson"); renderLesson(); }
   else show("home");
 }
