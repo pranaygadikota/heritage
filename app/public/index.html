@@ -142,7 +142,11 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .brandrow .logo{width:32px;height:32px;flex:none}
 .brandrow .lang{margin-left:auto}
 #hello{font-size:var(--t-xl);font-weight:800;margin-top:var(--s4)}
-.lang{flex:none;font-size:var(--t-xs);font-weight:700;padding:5px 10px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--mute)}
+.lang{flex:none;font-size:var(--t-xs);font-weight:700;padding:5px 8px 5px 10px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--mute)}
+button.lang{position:relative;display:inline-flex;align-items:center;gap:2px;transition:transform var(--fast)}
+button.lang::after{content:"";position:absolute;inset:-9px -4px} /* a 44px tap area around the small pill */
+button.lang:active{transform:scale(.95)}
+button.lang svg{width:14px;height:14px;stroke-width:2.2}
 .banner{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:6px 6px 6px var(--s4);border-radius:var(--r-m);background:var(--surface2);font-size:var(--t-s);line-height:1.35;color:var(--ink)}
 .banner>span{flex:1}
 .banner .mini{min-height:34px;flex:none}
@@ -193,7 +197,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 <main id="home" class="scr tabbed" hidden>
   <header class="brandrow">
     <svg class="logo" viewBox="0 0 1080 1080" aria-hidden="true"><circle cx="540" cy="540" r="540" fill="#f6a313"/><g transform="translate(0,-80)"><circle cx="540" cy="620" r="230" fill="#fff7ee"></circle><ellipse cx="470" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><ellipse cx="610" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><circle cx="415" cy="665" r="26" fill="#ff9a7a"></circle><circle cx="665" cy="665" r="26" fill="#ff9a7a"></circle><ellipse cx="540" cy="690" rx="24" ry="20" fill="#6b1028"></ellipse></g><rect x="285" y="205" width="216" height="135" rx="56" fill="#6b1028"></rect><path d="M357 333 L341 390 L420 336 Z" fill="#6b1028"></path></svg>Heritage
-    <span class="lang" id="langPill">Mandarin</span>
+    <button class="lang" id="langPill" aria-haspopup="dialog"><span id="langPillT">Mandarin</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   </header>
   <h1 id="hello">Hi there</h1>
   <div id="install" class="banner" hidden></div>
@@ -530,6 +534,10 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 @keyframes sheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto var(--s4)}
 .sheet h2{font-size:var(--t-l);font-weight:800;margin-bottom:var(--s2)}
+.shd{display:flex;align-items:center;gap:var(--s2);margin:-6px -10px var(--s2) 0}
+.shd h2{flex:1;margin:0}
+.sheet .vlist{background:var(--surface2);box-shadow:none;margin-top:var(--s2)}
+.srow .own{font-family:var(--zh);font-weight:500;color:var(--mute);margin-left:6px}
 .sw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:60px;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 .sw span{flex:1;display:grid}
 .sw b{font-size:var(--t-b)}
@@ -573,11 +581,17 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
 </main>
 <dialog class="sheet" id="sheet" aria-labelledby="sheetH">
   <div class="grab" aria-hidden="true"></div>
-  <h2 id="sheetH">Conversation settings</h2>
+  <div class="shd"><h2 id="sheetH">Conversation settings</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="sw" id="tPy" role="switch" aria-checked="false"><span><b id="tPyL">Pinyin</b><small id="tPyS">Show how each reply sounds</small></span><i aria-hidden="true"></i></button>
   <button class="sw" id="tEn" role="switch" aria-checked="false"><span><b>English</b><small>Show what each reply means</small></span><i aria-hidden="true"></i></button>
   <button class="sw" id="tVoice" role="switch" aria-checked="true"><span><b>Read replies aloud</b><small>Hear each reply as it arrives</small></span><i aria-hidden="true"></i></button>
   <button class="btn wide" id="sheetDone">Done</button>
+</dialog>
+
+<dialog class="sheet" id="langSheet" aria-labelledby="langSheetH">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shd"><h2 id="langSheetH">Language</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ul class="vlist" id="langSheetList" role="radiogroup" aria-labelledby="langSheetH"></ul>
 </dialog>
 
 <!-- WRAP-UP -->
@@ -988,6 +1002,32 @@ $("topicTabs").addEventListener("keydown", e => {
 });
 $("demoX").addEventListener("click", () => { LS.set(LANG.keys + "nodemo", true); $("demo").hidden = true; });
 
+// ---------- sheets: close with the X, a tap outside, or Escape; focus goes back to the button that opened it ----------
+function openSheet(id) { const d = $(id); d._opener = document.activeElement; d.showModal(); }
+for (const d of document.querySelectorAll("dialog.sheet")) {
+  d.addEventListener("click", e => {
+    if (e.target.closest("[data-close]")) return d.close();
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect(); // a tap on the dialog's own padding is inside it, not on the backdrop
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+  d.addEventListener("close", () => { const o = d._opener; d._opener = null; if (o && o.isConnected && o.offsetParent !== null) o.focus(); });
+}
+
+// ---------- language: each one keeps its own words, sessions, lessons and unfinished conversations ----------
+const LANG_OPTS = [{ id: "zh", name: "Mandarin", own: "中文", path: "/" }, { id: "te", name: "Telugu", own: "తెలుగు", path: "/telugu" }];
+const langRows = () => LANG_OPTS.map(o => `<li><button class="srow" role="radio" aria-checked="${o.id === LANG.id}" data-lang-go="${o.id}"><span class="lb">${o.name}<span class="own" lang="${o.id}">${o.own}</span></span>${o.id === LANG.id ? `<span class="ck">${ICON.check}</span>` : ""}</button></li>`).join("");
+function switchLang(id) {
+  const o = LANG_OPTS.find(x => x.id === id); if (!o) return;
+  if (id === LANG.id) { if ($("langSheet").open) $("langSheet").close(); return; }
+  stopSay();
+  try { sessionStorage.setItem("h_switched", "1"); } catch (e) {} // land on Home in the other language
+  location.assign(o.path);
+}
+for (const id of ["setLang", "langSheetList"]) $(id).addEventListener("click", e => { const b = e.target.closest("[data-lang-go]"); if (b) switchLang(b.dataset.langGo); });
+$("langPill").addEventListener("click", () => { $("langSheetList").innerHTML = langRows(); openSheet("langSheet"); });
+$("langPill").setAttribute("aria-label", `Language: ${LANG.name}. Change language`);
+
 // ---------- settings ----------
 const THEMES = ["auto", "light", "dark"];
 const theme = () => { const t = LS.get("h_theme", "auto"); return THEMES.includes(t) ? t : "auto"; };
@@ -1002,6 +1042,7 @@ $("themeSeg").addEventListener("keydown", e => {
 });
 function renderSettings() {
   renderTheme();
+  $("setLang").innerHTML = langRows();
   $("setNameV").textContent = String(ME?.name || "");
   $("setResetL").textContent = `Reset my ${LANG.name} progress`;
 }
@@ -1491,10 +1532,10 @@ $("leave").addEventListener("click", () => { stopSay(); show(S.kind === "scene" 
 $("again").addEventListener("click", () => S.kind === "scene" ? startScene(S.mid) : startMission(S.mid));
 $("home2").addEventListener("click", () => show(S.kind === "scene" ? "study" : "home"));
 $("sceneList").addEventListener("click", e => { const b = e.target.closest("[data-scene]"); if (b) openScene(b.dataset.scene); });
-$("opts").addEventListener("click", () => $("sheet").showModal());
+$("opts").addEventListener("click", () => { for (const [id, key] of SWITCHES) $(id).setAttribute("aria-checked", !!S[key]); openSheet("sheet"); });
 $("sheetDone").addEventListener("click", () => $("sheet").close());
-$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) $("sheet").close(); });
-for (const [id, key] of [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]]) {
+const SWITCHES = [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]];
+for (const [id, key] of SWITCHES) {
   $(id).setAttribute("aria-checked", !!S[key]);
   $(id).addEventListener("click", () => { const v = !S[key]; for (const st of [CONV, SCN]) { st[key] = v; saveState(st); } $(id).setAttribute("aria-checked", v); if (key === "voice" && !v) stopSay(); renderLog(); });
 }
@@ -1502,7 +1543,7 @@ for (const [id, key] of [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice
 // ---------- language text ----------
 if (LANG.id === "te") {
   document.body.dataset.lang = "te";
-  $("langPill").textContent = "Telugu";
+  $("langPillT").textContent = "Telugu";
   $("gateH").textContent = "Talk to your family in Telugu.";
   $("demoB").innerHTML = 'అమ్మా, రేపు exam ఉంది, I\'m <mark>so nervous</mark>.';
   $("demoS").innerHTML = '<s>so nervous</s>' + ICON.arrow + '<b>చాలా భయంగా ఉంది</b><span>chaala bhayanga undi</span>';
@@ -1516,7 +1557,9 @@ setTyping(micOff);
 if (!ME) show("gate");
 else {
   log("open");
-  if (SCN.screen === "talk" && unfinished(SCN)) { S = SCN; resumeMission(); }
+  let switched = false; try { switched = !!sessionStorage.getItem("h_switched"); sessionStorage.removeItem("h_switched"); } catch (e) {}
+  if (switched) show("home");
+  else if (SCN.screen === "talk" && unfinished(SCN)) { S = SCN; resumeMission(); }
   else if (S.screen === "talk" && unfinished()) resumeMission();
   else if (S.screen === "lesson" && RUN) { show("lesson"); renderLesson(); }
   else show("home");
