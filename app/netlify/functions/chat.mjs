@@ -147,6 +147,41 @@ async function stt(b) {
   return json({ ok: true, data: { text: clip(text, 500) } });
 }
 
+// Text to speech through Google Cloud (free trial credit). Phones usually have one voice per
+// language and often none for Telugu, so the server makes the audio: male roles get a male voice.
+const TTS_MALE = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha|Anna)$/;
+const TTS_OLD = /^(Grandma|Grandpa|Ammamma|Thatha)$/;
+const TTS_VOICES = {
+  zh: { code: "cmn-CN", male: ["cmn-CN-Chirp3-HD-Charon", "cmn-CN-Standard-B"], female: ["cmn-CN-Chirp3-HD-Kore", "cmn-CN-Standard-A"] },
+  te: { code: "te-IN", male: ["te-IN-Chirp3-HD-Charon", "te-IN-Standard-B"], female: ["te-IN-Chirp3-HD-Kore", "te-IN-Standard-A"] }
+};
+async function tts(b) {
+  const key = env("GOOGLE_TTS_KEY");
+  if (!key) return json({ error: "no_tts" }, 503);
+  const V = TTS_VOICES[b.lang] || TTS_VOICES.zh;
+  const text = clip(b.text, 400).trim();
+  if (!text) return json({ error: "bad_request" }, 400);
+  const who = String(b.who || "");
+  const names = TTS_MALE.test(who) ? V.male : V.female;
+  const rate = TTS_OLD.test(who) ? 0.9 : 1;
+  let last = "";
+  for (const name of names) {
+    let r;
+    try {
+      r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ input: { text }, voice: { languageCode: V.code, name }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } })
+      });
+    } catch { return json({ error: "ai_failed" }, 502); }
+    if (r.ok) { const j = await r.json(); if (j.audioContent) return json({ ok: true, data: { audio: j.audioContent, voice: name } }); }
+    if (r.status === 429) return json({ error: "rate_limited" }, 429);
+    try { last = clip(await r.text(), 300); } catch {}
+    console.log("TTS error", r.status, name, last);
+    if (r.status === 401 || r.status === 403) break; // bad key: no point trying the next voice
+  }
+  return json({ error: "ai_failed" }, 502);
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b;
@@ -155,6 +190,7 @@ export default async (req) => {
   if (String(b.code || "").trim().toLowerCase() !== ACCESS_CODE) return json({ error: "bad_code" }, 401);
   if (b.kind === "check") return json({ ok: true });
   if (b.kind === "stt") return stt(b);
+  if (b.kind === "tts") return tts(b);
 
   const L = LANGS[b.lang] || LANGS.zh;
   const kind = ["open", "reply", "hint"].includes(b.kind) ? b.kind : null;
