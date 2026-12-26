@@ -252,6 +252,8 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .vrow .en{font-size:var(--t-s);color:var(--mute)}
 .vrow .play{width:44px;height:44px}
 .vrow .ok{flex:none;color:var(--ok)}
+.vrow .del{color:var(--mute);margin:0 -10px 0 -4px}
+.vrow .del svg{width:20px;height:20px}
 /* flashcards */
 .fnav{display:flex;align-items:center;gap:var(--s3);padding:calc(var(--safe-t) + 6px) var(--s3) 6px}
 .pbar{flex:1;height:8px;border-radius:var(--r-pill);background:var(--surface2);overflow:hidden}
@@ -367,7 +369,7 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
 
 <!-- VOCAB (tab id "words") -->
 <main id="words" class="scr tabbed page" hidden aria-labelledby="vocabH">
-  <header class="split"><div><h1 id="vocabH">Vocab</h1><p id="vocabN"></p></div><button class="btn main" id="practice">Practice</button></header>
+  <header class="split"><div><h1 id="vocabH" tabindex="-1">Vocab</h1><p id="vocabN"></p></div><button class="btn main" id="practice">Practice</button></header>
   <section class="card empty" id="vocabEmpty" hidden>
     <p>When you say an English word in a conversation, it lands here in your family's language, ready to practice.</p>
     <button class="btn main" id="vocabGo"></button>
@@ -745,6 +747,7 @@ const ICON = {
   chev: svg('<path d="M9 5l7 7-7 7"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')
 };
 
@@ -994,7 +997,7 @@ function renderHome() {
 }
 // Newest first: later "added" days first, and within a day, the word saved last.
 const byNewest = list => list.map((w, i) => [w, i]).sort((a, b) => (b[0].added || "").localeCompare(a[0].added || "") || b[1] - a[1]).map(x => x[0]);
-const vocabRow = w => `<li class="vrow"><div class="t"><span class="zl">${esc(mainOf(w.zh, w.py))}</span>${subOf(w.zh, w.py) ? `<span class="py">${esc(subOf(w.zh, w.py))}</span>` : ""}<span class="en">${esc(w.en)}</span></div>${w.said ? `<span class="ok" role="img" aria-label="You said this one yourself">${ICON.check}</span>` : ""}${hasVoice() ? `<button class="play" data-say="${esc(w.id)}" aria-label="Hear ${esc(mainOf(w.zh, w.py))}">${ICON.play}</button>` : ""}</li>`;
+const vocabRow = w => `<li class="vrow"><div class="t"><span class="zl">${esc(mainOf(w.zh, w.py))}</span>${subOf(w.zh, w.py) ? `<span class="py">${esc(subOf(w.zh, w.py))}</span>` : ""}<span class="en">${esc(w.en)}</span></div>${w.said ? `<span class="ok" role="img" aria-label="You said this one yourself">${ICON.check}</span>` : ""}${hasVoice() ? `<button class="play" data-say="${esc(w.id)}" aria-label="Hear ${esc(mainOf(w.zh, w.py))}">${ICON.play}</button>` : ""}<button class="ib del" data-del="${esc(w.id)}" aria-label="Delete ${esc(mainOf(w.zh, w.py))}, ${esc(w.en)}">${ICON.trash}</button></li>`;
 function renderVocab() {
   const todo = byNewest(WORDS.filter(w => !w.said)), got = byNewest(WORDS.filter(w => w.said));
   $("vocabN").textContent = WORDS.length ? `${WORDS.length} word${WORDS.length === 1 ? "" : "s"} saved` : "";
@@ -1656,7 +1659,27 @@ $("tabbar").addEventListener("click", e => {
   if (!t) return; if (t.go) t.go(); else if (t.id !== S.screen) show(t.id);
 });
 $("home").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) openMission(b.dataset.m); });
-$("words").addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) { const w = WORDS.find(x => x.id === b.dataset.say); if (w) sayWord(w.zh); } });
+$("words").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]"); if (d) return deleteWord(d.dataset.del);
+  const b = e.target.closest("[data-say]"); if (b) { const w = WORDS.find(x => x.id === b.dataset.say); if (w) sayWord(w.zh); }
+});
+// Delete a word, with 5 seconds to undo. It's also taken out of an unfinished conversation or scene, so finishing
+// that doesn't bring it back; it only returns if the learner uses the English word again.
+function deleteWord(id) {
+  const i = WORDS.findIndex(w => w.id === id); if (i < 0) return;
+  const rows = [...document.querySelectorAll("#words [data-del]")], at = rows.findIndex(b => b.dataset.del === id);
+  const [word] = WORDS.splice(i, 1), pulled = [];
+  for (const st of [CONV, SCN]) { const j = st.swaps.findIndex(x => hash(x.zh) === id); if (j >= 0) { pulled.push([st, j, st.swaps[j]]); st.swaps.splice(j, 1); saveState(st); } }
+  LS.set(LANG.keys + "words", WORDS); renderVocab();
+  const next = document.querySelectorAll("#words [data-del]")[Math.min(at, WORDS.length - 1)];
+  (next || $("vocabH")).focus();
+  toast("Deleted", () => {
+    WORDS.splice(Math.min(i, WORDS.length), 0, word);
+    for (const [st, j, sw] of pulled.reverse()) { st.swaps.splice(Math.min(j, st.swaps.length), 0, sw); saveState(st); }
+    LS.set(LANG.keys + "words", WORDS);
+    if (S.screen === "words") { renderVocab(); const b = document.querySelector(`#words [data-del="${CSS.escape(id)}"]`); if (b) b.focus(); }
+  });
+}
 $("practice").addEventListener("click", startCards);
 $("vocabGo").addEventListener("click", () => openMission(nextConversation().id));
 $("cardsX").addEventListener("click", () => { FC = null; show("words"); });
