@@ -544,6 +544,7 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .sw span{flex:1;display:grid}
 .sw b{font-size:var(--t-b)}
 .sw small{font-size:var(--t-s);color:var(--mute)}
+.sw small+small{color:var(--gold-ink);font-weight:600;margin-top:2px}
 .sw i{flex:none;width:51px;height:31px;border-radius:16px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--track-line);position:relative;transition:background var(--fast)}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.2);transition:transform var(--fast) var(--ease)}
 .sw[aria-checked=true] i{background:var(--brand);box-shadow:none}
@@ -847,6 +848,8 @@ if (typeof CONV.done !== "boolean") CONV.done = !(CONV.screen === "talk" && CONV
 // A scene in progress is kept apart from the conversation, so neither one overwrites the other.
 const SCN = Object.assign({ screen: "study", mid: null, turns: [], swaps: [], back: [], goals: [], done: true }, LS.get(LANG.keys + "scene", null) || {}, { kind: "scene" });
 if (!Array.isArray(SCN.goals)) SCN.goals = [];
+if (typeof CONV.voice !== "boolean") CONV.voice = true;
+SCN.voice = CONV.voice; // conversations and scenes each save a copy of "read replies aloud": keep them the same
 let S = CONV;   // whichever of the two is on screen
 let SCENE_LOG = LS.get(LANG.keys + "scenes", []); // finished scenes: { id, at, day, scene, goals, turns }
 // reading progress: { done: { lessonId: day first finished }, days: [days a lesson was finished] }
@@ -1051,6 +1054,19 @@ $("nameForm").addEventListener("submit", e => {
   $("nameSheet").close();
 });
 
+// ---------- read replies aloud: one setting, saved in both the conversation and the scene ----------
+function setVoice(v) {
+  for (const st of [CONV, SCN]) { st.voice = v; saveState(st); }
+  $("tVoice").setAttribute("aria-checked", v); $("setVoice").setAttribute("aria-checked", v);
+  if (!v) stopSay();
+}
+function renderVoiceSetting() {
+  $("setVoice").setAttribute("aria-checked", !!CONV.voice);
+  const note = $("setVoiceNote"); note.hidden = hasVoice();
+  note.textContent = `This phone doesn't have a ${LANG.name} voice`;
+}
+$("setVoice").addEventListener("click", () => setVoice(!CONV.voice));
+
 // ---------- settings ----------
 const THEMES = ["auto", "light", "dark"];
 const theme = () => { const t = LS.get("h_theme", "auto"); return THEMES.includes(t) ? t : "auto"; };
@@ -1067,6 +1083,7 @@ function renderSettings() {
   renderTheme();
   $("setLang").innerHTML = langRows();
   $("setNameV").textContent = String(ME?.name || "");
+  renderVoiceSetting();
   $("setResetL").textContent = `Reset my ${LANG.name} progress`;
 }
 $("gear").addEventListener("click", () => show("settings"));
@@ -1217,7 +1234,7 @@ function langVoices() {
 }
 const hasVoice = () => langVoices().length > 0;
 const sayWord = text => { if (hasVoice()) say(text, true); };
-try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { const t = TABS.find(x => x.id === S.screen); if (t && t.render) t.render(); if (S.screen === "cards") renderCards(); if (typeof renderLesson === "function" && S.screen === "lesson") renderLesson(); }); } catch (e) {}
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { const t = TABS.find(x => x.id === S.screen) || PAGES[S.screen]; if (t && t.render) t.render(); if (S.screen === "cards") renderCards(); if (typeof renderLesson === "function" && S.screen === "lesson") renderLesson(); }); } catch (e) {}
 // iPhones only allow speech after a tap, so unlock it on the first one.
 document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
 
@@ -1560,7 +1577,7 @@ $("sheetDone").addEventListener("click", () => $("sheet").close());
 const SWITCHES = [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]];
 for (const [id, key] of SWITCHES) {
   $(id).setAttribute("aria-checked", !!S[key]);
-  $(id).addEventListener("click", () => { const v = !S[key]; for (const st of [CONV, SCN]) { st[key] = v; saveState(st); } $(id).setAttribute("aria-checked", v); if (key === "voice" && !v) stopSay(); renderLog(); });
+  $(id).addEventListener("click", () => { const v = !S[key]; if (key === "voice") setVoice(v); else { for (const st of [CONV, SCN]) { st[key] = v; saveState(st); } $(id).setAttribute("aria-checked", v); } renderLog(); });
 }
 
 // ---------- language text ----------
