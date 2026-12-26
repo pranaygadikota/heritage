@@ -248,7 +248,7 @@ header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(
 const $ = id => document.getElementById(id);
 const LANGS = {
   zh: { id: "zh", name: "Mandarin", code: "zh-CN", roman: "Pinyin", re: /[\u3400-\u9fff]/g, perWord: 1.6, keys: "h_" },
-  te: { id: "te", name: "Telugu", code: "te-IN", roman: "Romanized", re: /[\u0c00-\u0c7f]/g, perWord: 4, keys: "h_te_" }
+  te: { id: "te", name: "Telugu", code: "te-IN", roman: "Romanized", re: /[\u0c00-\u0c7f]/g, perWord: 4, keys: "h_te_", serverSTT: true }
 };
 const LANG = location.pathname.startsWith("/telugu") ? LANGS.te : LANGS.zh;
 const SHEET = "https://script.google.com/macros/s/AKfycbw7JUF_Itrvv0IWLa_KlM6KGSWY7AFhlvbYwZDrZdr3gGOu-zOCqGd3eYs5-bM7O8VVbw/exec";
@@ -478,14 +478,72 @@ async function getHint() {
 // ---------- voice in (the browser's own speech recognition) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false;
-if (!SR) $("mic").hidden = true;
+const CAN_RECORD = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+const USE_SERVER_STT = !!LANG.serverSTT && CAN_RECORD;
+if (!SR && !USE_SERVER_STT) $("mic").hidden = true;
 function micUI(on) { listening = on; $("mic").classList.toggle("on", on); $("mic").setAttribute("aria-label", on ? "Stop and send" : "Talk"); $("draft").placeholder = on ? "Listening… tap the mic when you're done" : "Tap the mic, or type. English is fine"; }
 function noVoice(msg) {
   $("mic").hidden = true;
   S.turns.push({ who: "sys", text: msg || "Voice isn't working here. Open Heritage in Safari or Chrome and allow the microphone, or type for now." });
   renderLog();
 }
+// ---------- voice in for languages the phone can't dictate: record here, transcribe on the server ----------
+let recState = null; // { stream, ctx, src, proc, chunks, rate, timer }
+function wavB64(chunks, inRate) {
+  const len = chunks.reduce((n, c) => n + c.length, 0), all = new Float32Array(len);
+  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const outRate = 16000, step = inRate / outRate, n = Math.floor(len / step), pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, all[Math.floor(i * step)] || 0)); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+  const buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf), w = (at, str) => { for (let i = 0; i < str.length; i++) d.setUint8(at + i, str.charCodeAt(i)); };
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, outRate, true); d.setUint32(28, outRate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  const u8 = new Uint8Array(buf); let bin = ""; for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+  return { b64: btoa(bin), seconds: n / outRate };
+}
+function stopRecording() {
+  const r = recState; recState = null; if (!r) return null;
+  clearTimeout(r.timer);
+  try { r.proc.disconnect(); r.src.disconnect(); } catch (e) {}
+  try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { r.ctx.close(); } catch (e) {}
+  return r;
+}
+async function serverMicClick() {
+  if (busy) return;
+  stopSay();
+  if (recState) {
+    const r = stopRecording(); micUI(false);
+    const { b64, seconds } = wavB64(r.chunks, r.rate);
+    if (seconds < 0.4) { $("live").textContent = ""; return; }
+    $("live").textContent = "Turning your voice into text…"; $("mic").disabled = true;
+    try {
+      const out = await api({ kind: "stt", lang: LANG.id, audio: b64, mime: "audio/wav" });
+      $("live").textContent = "";
+      const t = (out && out.text || "").trim();
+      if (t) send(t); else { S.turns.push({ who: "sys", text: "Heritage didn't catch that. Try again a little closer to the phone, or type." }); renderLog(); }
+    } catch (e) { $("live").textContent = ""; S.turns.push({ who: "sys", text: errText(e) }); renderLog(); }
+    finally { $("mic").disabled = busy; }
+    return;
+  }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) {
+    noVoice(e && e.name === "NotFoundError" ? "Heritage couldn't find a microphone. You can type instead."
+      : "Microphone access is off. In Safari, tap the page menu next to the address, then Website Settings, then set Microphone to Allow. Or type for now.");
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  try { await ctx.resume(); } catch (e) {}
+  const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+  proc.onaudioprocess = ev => { if (recState) chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+  src.connect(proc); proc.connect(ctx.destination);
+  recState = { stream, ctx, src, proc, chunks, rate: ctx.sampleRate, timer: setTimeout(() => { if (recState) serverMicClick(); }, 45000) };
+  micUI(true); $("live").textContent = "Listening… tap the mic again when you're done";
+}
+
 function micClick() {
+  if (USE_SERVER_STT) return serverMicClick();
   if (busy || !SR) return;
   stopSay();
   if (listening) { if (rec) { try { rec.stop(); } catch (e) {} } return; }

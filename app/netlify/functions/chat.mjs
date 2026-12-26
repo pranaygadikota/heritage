@@ -85,6 +85,35 @@ function parse(text) {
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
 
+const env = k => { try { const v = globalThis.Netlify && Netlify.env.get(k); if (v) return v; } catch {} return process.env[k]; };
+const STT_MODEL = process.env.STT_MODEL || "gemini-3.5-flash";
+
+// Speech to text through Gemini on Netlify's AI Gateway. Used where the phone's own
+// dictation can't do the language (iPhones can't do Telugu).
+async function stt(b) {
+  const L = LANGS[b.lang] || LANGS.zh;
+  const audio = String(b.audio || "");
+  if (!audio || audio.length > 4_000_000) return json({ error: "bad_request" }, 400);
+  const mime = /^audio\/[a-z0-9.+-]+$/.test(b.mime || "") ? b.mime : "audio/wav";
+  let base = env("GOOGLE_GEMINI_BASE_URL"), key = env("GEMINI_API_KEY");
+  if (!base || !key) { base = env("NETLIFY_AI_GATEWAY_URL") || env("NETLIFY_AI_GATEWAY_BASE_URL"); key = env("NETLIFY_AI_GATEWAY_KEY"); }
+  if (!base || !key) return json({ error: "no_ai" }, 503);
+  const prompt = `Transcribe exactly what the speaker says. They are a ${L.name} heritage speaker and often mix ${L.name} and English in one sentence. Write ${L.name} words in ${L.name} script and English words in English letters, as they were said. Do not translate, correct or add anything. If nothing is said, return nothing. Output only the transcript.`;
+  let r;
+  try {
+    r = await fetch(`${base.replace(/\/$/, "")}/v1beta/models/${STT_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key, authorization: `Bearer ${key}` },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: audio } }, { text: prompt }] }] })
+    });
+  } catch { return json({ error: "ai_failed" }, 502); }
+  if (r.status === 429) return json({ error: "rate_limited" }, 429);
+  if (!r.ok) { let d = ""; try { d = clip(await r.text(), 300); } catch {} console.log("STT error", r.status, STT_MODEL, d); return json({ error: "ai_failed" }, 502); }
+  const j = await r.json();
+  const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("").trim();
+  return json({ ok: true, data: { text: clip(text, 500) } });
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b;
@@ -92,6 +121,7 @@ export default async (req) => {
   if (!ACCESS_CODE) return json({ error: "no_code_set" }, 503);
   if (String(b.code || "").trim().toLowerCase() !== ACCESS_CODE) return json({ error: "bad_code" }, 401);
   if (b.kind === "check") return json({ ok: true });
+  if (b.kind === "stt") return stt(b);
 
   const L = LANGS[b.lang] || LANGS.zh;
   const kind = ["open", "reply", "hint"].includes(b.kind) ? b.kind : null;
@@ -103,7 +133,6 @@ export default async (req) => {
 
   // Netlify's AI Gateway injects these at function start. Read them both ways, and fall back to the
   // gateway's own variables, which Netlify says are always set.
-  const env = k => { try { const v = globalThis.Netlify && Netlify.env.get(k); if (v) return v; } catch {} return process.env[k]; };
   let key = env("ANTHROPIC_API_KEY"), base = env("ANTHROPIC_BASE_URL"), via = "anthropic_vars";
   if (!key || !base) {
     const gk = env("NETLIFY_AI_GATEWAY_KEY"), gu = env("NETLIFY_AI_GATEWAY_BASE_URL") || env("NETLIFY_AI_GATEWAY_URL");
