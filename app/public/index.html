@@ -444,6 +444,26 @@ body[data-lang=te] .lrow .pv{padding-bottom:2px}
   <ul class="vlist reset"><li><button class="srow danger" id="setReset" aria-haspopup="dialog"><span class="lb" id="setResetL">Reset my Mandarin progress</span></button></li></ul>
 </main>
 
+<!-- PRIVACY (opened from Settings). Written from what index.html and chat.mjs really do. -->
+<style>
+.prose{margin-top:var(--s4);padding:var(--s2) var(--s5) var(--s5)}
+.prose h2{font-size:var(--t-b);margin-top:var(--s4)}
+.prose p{margin-top:2px;line-height:1.5}
+</style>
+<main id="privacy" class="scr tabbed page" hidden aria-labelledby="privH">
+  <header class="bar"><button class="ib" id="privBack" aria-label="Back to Settings"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="privH">Privacy</h1></header>
+  <section class="card prose" id="privText">
+    <h2>Saved only on this phone</h2>
+    <p>Your name, tester code, saved words, conversations and progress. Clearing your browser's data for Heritage erases them.</p>
+    <h2>Sent to the AI</h2>
+    <p>When you talk or ask for help, your recent messages go through our server to Claude, an AI made by Anthropic. Your name isn't sent.</p>
+    <h2>Your voice</h2>
+    <p>In Mandarin, your browser turns speech into text, which may use Apple's or Google's servers. In Telugu, your recording goes through our server to Google's Gemini AI to become text. Heritage doesn't keep recordings.</p>
+    <h2>What our team sees</h2>
+    <p>A usage sheet with your first name, your language, when you open Heritage, which conversations, lessons and scenes you start and finish, how much you spoke, and any feedback you send. We don't collect your conversations, but a server error log can include a short piece of an AI reply.</p>
+  </section>
+</main>
+
 <!-- CONVERSATION -->
 <style>
 #talk{position:fixed;top:var(--vvt,0px);left:50%;transform:translateX(-50%);width:min(100%,var(--colw));height:var(--vvh,100dvh);display:flex;flex-direction:column;background:var(--bg);z-index:5}
@@ -919,8 +939,8 @@ function errText(e) {
 }
 
 // ---------- screens ----------
-const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", "settings", ...TABS.filter(t => !t.go).map(t => t.id)];
-const PAGES = { settings: { tab: "profile", render: () => renderSettings() } }; // screens that belong to a tab
+const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", "settings", "privacy", ...TABS.filter(t => !t.go).map(t => t.id)];
+const PAGES = { settings: { tab: "profile", render: () => renderSettings() }, privacy: { tab: "profile" } }; // screens that belong to a tab
 const NO_BAR = ["gate", "talk", "cards", "lesson"];
 function show(name) {
   if (S.kind === "scene" && name !== "talk" && name !== "wrap") { S.screen = name; saveLive(); S = CONV; }
@@ -1125,6 +1145,8 @@ function renderSettings() {
 }
 $("gear").addEventListener("click", () => show("settings"));
 $("setBack").addEventListener("click", () => show("profile"));
+$("setPriv").addEventListener("click", () => show("privacy"));
+$("privBack").addEventListener("click", () => show("settings"));
 
 // ---------- study: learn to read ----------
 const lessonOpen = i => i === 0 || !!READ.done[LESSONS[i - 1].id];
