@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7e0b14">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fff7ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16110f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Heritage">
 <link rel="manifest" href="/manifest.webmanifest" id="mf">
 <script>if (location.pathname.startsWith("/telugu")) document.getElementById("mf").href = "/manifest-te.webmanifest";</script>
@@ -16,232 +17,557 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131013);--ink:light-dark(#1b1714,#f4efe9);--mute:light-dark(#5d5650,#b9b0a7);--line:light-dark(#ebe4dd,#2e2830);--soft:light-dark(#f8f3ee,#1d181d);--dom:#b3121f;--dom2:#7e0b14;--sup:#ffd28a;--acc:light-dark(#00856a,#2fc79e);--hl:light-dark(#ffe7b3,#5a4318);--on:#fff7ee;--zh:"Noto Sans SC","Noto Sans Telugu","PingFang SC","Microsoft YaHei",sans-serif}
-body[data-lang=te]{--dom:#6b1028;--dom2:#4a0a1b;--sup:#f6a313}
+/* ---------- design tokens ---------- */
+:root{
+  color-scheme:light dark;
+  --cream:#fff7ee;--maroon:#6b1028;--marigold:#f6a313;--coral:#ff5a36;--red:#b3121f;
+  /* surfaces: warm cream and white by day, warm brown-black by night */
+  --surround:light-dark(#f1e6d9,#0d0a09);
+  --bg:light-dark(#fff7ee,#16110f);
+  --surface:light-dark(#ffffff,#221a18);
+  --surface2:light-dark(#f8ecdf,#2c2220);
+  --ink:light-dark(#241915,#f6eee6);
+  --mute:light-dark(#6f625a,#b4a69c);
+  --line:light-dark(#eee0d1,#382c29);
+  --raised:light-dark(#ffffff,#4d3d37);
+  --track-line:light-dark(#eee0d1,#7a6862);
+  /* brand: Mandarin red; Telugu overrides with maroon below */
+  --brand:light-dark(#b3121f,#c8202e);
+  --brand-ink:light-dark(#b3121f,#ff8a7a);
+  --brand-tint:light-dark(#fbe7e2,#3a1f1d);
+  --on-brand:#fff7ee;
+  --gold-tint:light-dark(#ffeccb,#40301a);
+  --gold-ink:light-dark(#6e4300,#ffcd6e);
+  --listen:#ff5a36;
+  --ok:light-dark(#17775a,#62d3a8);
+  --focus:light-dark(#1c64d6,#8db8ff);
+  --zh:"Noto Sans SC","Noto Sans Telugu","PingFang SC","Microsoft YaHei",sans-serif;
+  /* spacing */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
+  --pad:20px;
+  /* radius */
+  --r-s:10px;--r-m:14px;--r-l:20px;--r-xl:26px;--r-pill:999px;
+  /* shadows */
+  --sh-1:0 1px 2px light-dark(rgb(70 35 20/.06),rgb(0 0 0/.4)),0 2px 10px light-dark(rgb(70 35 20/.05),rgb(0 0 0/.25));
+  --sh-2:0 2px 6px light-dark(rgb(70 35 20/.07),rgb(0 0 0/.45)),0 12px 28px light-dark(rgb(70 35 20/.09),rgb(0 0 0/.35));
+  --sh-3:0 10px 40px light-dark(rgb(70 35 20/.18),rgb(0 0 0/.6));
+  /* type */
+  --t-xs:12px;--t-s:13.5px;--t-m:15px;--t-b:16px;--t-l:19px;--t-xl:24px;--t-xxl:30px;
+  --t-native:22px;--t-native-l:30px;
+  /* motion */
+  --ease:cubic-bezier(.2,.8,.2,1);--fast:.16s;--med:.28s;
+  /* layout */
+  --colw:440px;--tabh:60px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+body[data-lang=te]{--brand:light-dark(#6b1028,#9b2447);--brand-ink:light-dark(#6b1028,#f6a313);--brand-tint:light-dark(#f7e4e8,#391b25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;caret-color:var(--dom)}
-::selection{background:var(--hl);color:var(--ink)}
-h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{background:var(--surround);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:var(--colw);min-height:100dvh;background:var(--bg);color:var(--ink);font:var(--t-b)/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;caret-color:var(--brand)}
+@media (min-width:520px){body{box-shadow:0 0 0 1px var(--line),var(--sh-3)}}
+::selection{background:var(--gold-tint);color:var(--ink)}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:var(--r-s)}
 .zh{font-family:var(--zh)}
-svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scr{animation:scrIn var(--med) var(--ease)}
+@keyframes scrIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbed{padding-bottom:calc(var(--tabh) + var(--safe-b) + var(--s6))}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:50px;padding:0 var(--s5);border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:var(--t-m);transition:transform var(--fast) var(--ease),background var(--fast);text-decoration:none}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.main{background:var(--brand);border-color:var(--brand);color:var(--on-brand);box-shadow:0 4px 14px light-dark(rgb(120 10 20/.22),rgb(0 0 0/.4))}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--brand-ink)}
+.btn.wide{width:100%}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--ink);transition:background var(--fast),transform var(--fast)}
+.ib:active:not(:disabled){background:var(--surface2);transform:scale(.94)}
+.mini{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--s3);border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);font-size:var(--t-s);font-weight:700;color:var(--ink);transition:transform var(--fast)}
+.mini:active{transform:scale(.96)}
+.mini svg{width:17px;height:17px}
+.card{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1)}
 </style>
 </head>
 <body>
 
+<!-- SIGN-IN -->
 <style>
-header.app{display:flex;align-items:center;gap:10px;min-height:44px;padding:env(safe-area-inset-top) max(16px,4vw,env(safe-area-inset-right)) 0 max(16px,4vw,env(safe-area-inset-left));background:var(--dom2);color:var(--on);font-size:14px}
-.pill{border:0;color:inherit;font:inherit}
-.mark{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:auto}
-.mark .logo{width:28px;height:28px;flex:none}
-.pill{padding:2px 10px;border-radius:99px;background:rgb(255 255 255/.14)}
-</style>
-<header class="app">
-  <span class="mark"><svg class="logo" viewBox="0 0 1080 1080" aria-hidden="true"><circle cx="540" cy="540" r="540" fill="#f6a313"/><g transform="translate(0,-80)"><ellipse cx="540" cy="860" rx="190" ry="26" fill="#d98a0a"></ellipse><circle cx="540" cy="620" r="230" fill="#fff7ee"></circle><ellipse cx="470" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><ellipse cx="610" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><circle cx="415" cy="665" r="26" fill="#ff9a7a"></circle><circle cx="665" cy="665" r="26" fill="#ff9a7a"></circle><ellipse cx="540" cy="690" rx="24" ry="20" fill="#6b1028"></ellipse><path d="M745 395 C768 432 780 455 780 472 A35 35 0 0 1 710 472 C710 455 722 432 745 395 Z" fill="#6fc0ee"></path></g><rect x="285" y="205" width="216" height="135" rx="56" fill="#6b1028"></rect><path d="M357 333 L341 390 L420 336 Z" fill="#6b1028"></path><circle cx="336" cy="272" r="14" fill="#fff7ee"></circle><circle cx="381" cy="272" r="14" fill="#fff7ee"></circle><circle cx="426" cy="272" r="14" fill="#fff7ee"></circle></svg>Heritage</span>
-  <span class="pill" id="langPill">Mandarin</span>
-</header>
-
-
-<!-- GATE -->
-<style>
-#gate{min-height:calc(100% - 44px);background:var(--dom);color:var(--on);padding:48px max(16px,6vw) 40px;display:flex;flex-direction:column;justify-content:center}
-#gate h1{font-size:40px;letter-spacing:-.025em;max-width:14ch}
-#gate p{color:#ffe9e0;max-width:44ch;font-size:17px;margin:12px 0 22px}
-#gate form{display:grid;gap:12px;max-width:380px}
-#gate label{font-size:14px;font-weight:700;display:grid;gap:6px}
-#gate input{min-height:50px;border-radius:14px;border:0;padding:0 14px;font:16px "Plus Jakarta Sans",sans-serif;background:#fff7ee;color:#1b1714}
-#gate .btn{background:var(--sup);border-color:var(--sup);color:var(--dom2);min-height:50px;font-size:16px}
-#gateMsg{min-height:22px;font-size:15px;color:#ffe9e0}
+#gate{min-height:100dvh;display:grid;place-items:center;padding:calc(var(--safe-t) + var(--s8)) var(--s6) calc(var(--safe-b) + var(--s8))}
+.gate-in{width:100%;max-width:340px;text-align:center}
+.gate-in .logo{width:84px;height:84px;display:block;margin:0 auto var(--s5);filter:drop-shadow(0 8px 18px light-dark(rgb(170 100 0/.25),rgb(0 0 0/.5)))}
+#gateH{font-size:var(--t-xxl);font-weight:800}
+.gate-in>p{color:var(--mute);font-size:var(--t-m);margin:var(--s3) auto var(--s6);max-width:30ch}
+#gateForm{display:grid;gap:var(--s3);text-align:left}
+.field{display:grid;gap:6px;font-size:var(--t-s);font-weight:700;color:var(--mute)}
+.field input{min-height:52px;border-radius:var(--r-m);border:1px solid var(--line);padding:0 var(--s4);font:var(--t-b) "Plus Jakarta Sans",sans-serif;background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);transition:border-color var(--fast)}
+.field input:focus{outline:none;border-color:var(--brand-ink);box-shadow:0 0 0 3px var(--brand-tint)}
+#gGo{margin-top:var(--s2)}
+#gateMsg{min-height:22px;font-size:var(--t-s);color:var(--brand-ink);text-align:center}
 </style>
 <main id="gate" hidden>
-  <h1 id="gateH">Talk to your family in Mandarin.</h1>
-  <p>Heritage is in early testing. Enter your first name and the tester code you were sent.</p>
-  <form id="gateForm">
-    <label for="gName">First name<input id="gName" autocomplete="given-name" maxlength="30" required></label>
-    <label for="gCode">Tester code<input id="gCode" autocomplete="off" autocapitalize="none" maxlength="30" required></label>
-    <button class="btn" type="submit" id="gGo">Start</button>
-    <div id="gateMsg" role="status"></div>
-  </form>
+  <div class="gate-in">
+    <svg class="logo" viewBox="0 0 1080 1080" aria-hidden="true"><circle cx="540" cy="540" r="540" fill="#f6a313"/><g transform="translate(0,-80)"><ellipse cx="540" cy="860" rx="190" ry="26" fill="#d98a0a"></ellipse><circle cx="540" cy="620" r="230" fill="#fff7ee"></circle><ellipse cx="470" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><ellipse cx="610" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><circle cx="415" cy="665" r="26" fill="#ff9a7a"></circle><circle cx="665" cy="665" r="26" fill="#ff9a7a"></circle><ellipse cx="540" cy="690" rx="24" ry="20" fill="#6b1028"></ellipse><path d="M745 395 C768 432 780 455 780 472 A35 35 0 0 1 710 472 C710 455 722 432 745 395 Z" fill="#6fc0ee"></path></g><rect x="285" y="205" width="216" height="135" rx="56" fill="#6b1028"></rect><path d="M357 333 L341 390 L420 336 Z" fill="#6b1028"></path><circle cx="336" cy="272" r="14" fill="#fff7ee"></circle><circle cx="381" cy="272" r="14" fill="#fff7ee"></circle><circle cx="426" cy="272" r="14" fill="#fff7ee"></circle></svg>
+    <h1 id="gateH">Talk to your family in Mandarin.</h1>
+    <p>Heritage is in early testing. Enter your first name and the tester code you were sent.</p>
+    <form id="gateForm">
+      <label class="field" for="gName">First name<input id="gName" autocomplete="given-name" maxlength="30" required></label>
+      <label class="field" for="gCode">Tester code<input id="gCode" autocomplete="off" autocapitalize="none" maxlength="30" required></label>
+      <button class="btn main wide" type="submit" id="gGo">Start</button>
+      <div id="gateMsg" role="status"></div>
+    </form>
+  </div>
 </main>
 
 <!-- HOME -->
 <style>
-.hero{background:var(--dom);color:var(--on);padding:40px max(16px,5vw) 44px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;align-items:center}
-.hero h1{font-size:44px;letter-spacing:-.025em;max-width:13ch}
-.hero p{margin:14px 0 0;max-width:46ch;font-size:17px;color:#ffe9e0}
-.demo{background:#fff7ee;color:#1b1714;border-radius:20px;padding:16px;box-shadow:0 18px 40px rgb(60 0 8/.35)}
-.demo .lbl{font-size:13px;color:#7a6f66}
-.demo .b{margin-top:8px;padding:10px 14px;border-radius:16px 16px 6px 16px;background:var(--dom);color:#fff7ee;font:500 18px/1.5 var(--zh);width:fit-content;margin-left:auto;max-width:100%}
-.demo mark{background:var(--sup);color:var(--dom2);border-radius:4px;padding:0 4px}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-top:28px}.hero h1{font-size:34px}}
-.swap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;border-radius:12px;background:var(--hl);font-size:14px;color:var(--ink)}
-.demo .swap{background:#ffe7b3;color:#1b1714;margin-top:10px}
-.swap s{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.7}
-.swap b{font:700 17px var(--zh)}
+#home{padding-top:calc(var(--safe-t) + var(--s3))}
+#home>*{margin-left:var(--pad);margin-right:var(--pad)}
+.brandrow{display:flex;align-items:center;gap:var(--s2);font-weight:800;font-size:var(--t-b)}
+.brandrow .logo{width:32px;height:32px;flex:none}
+.brandrow .lang{margin-left:auto}
+#hello{font-size:var(--t-xl);font-weight:800;margin-top:var(--s4)}
+.lang{flex:none;font-size:var(--t-xs);font-weight:700;padding:5px 10px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--mute)}
+.banner{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:6px 6px 6px var(--s4);border-radius:var(--r-m);background:var(--surface2);font-size:var(--t-s);line-height:1.35;color:var(--ink)}
+.banner>span{flex:1}
+.banner .mini{min-height:34px;flex:none}
+.banner .ib{width:36px;height:36px;color:var(--mute)}
+.banner .ib svg{width:18px;height:18px}
+.demo{margin-top:var(--s4);padding:var(--s3) var(--s4)}
+.demo .hd{display:flex;align-items:center;gap:var(--s2);height:24px}
+.demo h2{flex:1;font-size:var(--t-s);font-weight:700}
+.demo .hd .ib{margin-right:-12px;color:var(--mute)}
+.demo .hd .ib svg{width:18px;height:18px}
+.demo .bub{margin-top:var(--s2);padding:7px 12px;border-radius:16px 16px 6px 16px;background:var(--brand-tint);font:500 15px/1.4 var(--zh);overflow-wrap:anywhere}
+.demo .bub mark{white-space:nowrap}
+.demo .swap{margin-top:6px;padding:5px 8px;gap:2px 5px;font-size:var(--t-xs)}
+.demo .swap b{font-size:16px}
+mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.swap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px 14px;border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-s);font-weight:600;max-width:100%}
+.swap s{text-decoration-thickness:1.5px;opacity:.75}
+.swap b{font:700 20px/1.3 var(--zh);color:var(--ink);overflow-wrap:anywhere}
 .swap svg{width:16px;height:16px}
-.pick{max-width:1240px;padding:32px max(16px,5vw) 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 36px}
-.pick section h2{font-size:18px;display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
-.pick section h2 span{font:500 16px var(--zh);color:var(--mute)}
-.pick ul{list-style:none;margin:0;padding:0}
-.mission{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:14px 6px 14px 0;border:0;border-bottom:1px solid var(--line);background:none;min-height:44px;align-items:center}
-.mission:hover strong{color:var(--dom)}
-.mission strong{font-size:16px;transition:color .15s}
-.mission small{grid-column:1;color:var(--mute);font-size:14px;line-height:1.45}
-.mission em{grid-row:1/span 2;grid-column:2;font-style:normal;font:500 15px var(--zh);color:var(--mute);white-space:nowrap}
-.side{max-width:1240px;padding:28px max(16px,5vw) 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 36px}
-.side h3{font-size:17px}
-.side p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:52ch}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-size:14px}
-.chip b{font:700 17px var(--zh)}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;max-width:360px}
-.day{text-align:center;font-size:13px;color:var(--mute)}
-.day i{display:block;height:34px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin-bottom:4px}
-.day.on i{background:var(--dom);border-color:var(--dom)}
-.day.today{color:var(--ink);font-weight:700}
-.note{margin:20px max(16px,5vw) 0;padding:12px 14px;border-radius:12px;background:var(--hl);font-size:15px;max-width:1240px}
+
+.feat{margin-top:var(--s4);padding:var(--s4) var(--s5) var(--s5);position:relative;overflow:hidden;transition:transform var(--fast) var(--ease)}
+.feat .who{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
+.feat .who b{font:700 28px/1.2 var(--zh);color:var(--brand-ink);overflow-wrap:anywhere}
+.feat .who span{color:var(--mute);font-size:var(--t-s);font-weight:600}
+.feat .who .done{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-weight:700;font-size:var(--t-xs)}
+.feat .who .done svg{width:14px;height:14px;stroke-width:2.4}
+.feat h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s1)}
+.feat p{color:var(--mute);font-size:var(--t-s);margin-top:var(--s1);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.feat .btn{margin-top:var(--s4);min-height:48px}
+.feat .btn svg{width:20px;height:20px}
+
+.seg{display:flex;gap:4px;margin-top:var(--s5);padding:4px;border-radius:var(--r-m);background:var(--surface2)}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 var(--s2);border:0;border-radius:var(--r-s);background:transparent;font-size:var(--t-s);font-weight:700;color:var(--mute);white-space:nowrap;transition:background var(--fast),color var(--fast),box-shadow var(--fast)}
+.seg button[aria-selected=true]{background:var(--raised);color:var(--ink);box-shadow:var(--sh-1)}
+.convs{list-style:none;padding:0;margin-top:var(--s3);display:grid;gap:var(--s2)}
+.convs.swapin{animation:scrIn var(--med) var(--ease)}
+.conv{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--s3);text-align:left;padding:12px var(--s3) 12px var(--s4);border:0;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1);transition:transform var(--fast) var(--ease)}
+.conv:active,.feat:has(.btn:active){transform:scale(.98)}
+.conv .t{font-weight:700;font-size:var(--t-b);line-height:1.3}
+.conv .w{display:flex;align-items:baseline;gap:6px;font-size:var(--t-s);color:var(--mute);margin-top:2px;flex-wrap:wrap}
+.conv .w b{font:600 var(--t-m)/1.3 var(--zh);color:var(--brand-ink)}
+.conv .w .done{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-weight:700;font-size:var(--t-xs)}
+.conv .w .done svg{width:14px;height:14px;stroke-width:2.4}
+.conv .w .going{color:var(--brand-ink);font-weight:700;font-size:var(--t-xs)}
+.conv>svg{grid-row:1/span 2;grid-column:2;color:var(--mute);width:20px;height:20px}
+
 </style>
-<main id="home">
-  <section class="hero">
-    <div>
-      <h1 id="heroH">Talk to your family in Mandarin.</h1>
-      <p id="heroP">You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Mandarin.</p>
-    </div>
-    <div class="demo" aria-label="Example of how it works">
-      <div class="lbl">Example</div>
-      <div class="b" id="demoB">我今天有一个 <mark>economics exam</mark>，但是我觉得我没有准备好。</div>
-      <div class="swap" id="demoS"><s>economics exam</s><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>经济学考试</b><span>jīngjìxué kǎoshì</span></div>
-    </div>
+<main id="home" class="scr tabbed" hidden>
+  <header class="brandrow">
+    <svg class="logo" viewBox="0 0 1080 1080" aria-hidden="true"><circle cx="540" cy="540" r="540" fill="#f6a313"/><g transform="translate(0,-80)"><circle cx="540" cy="620" r="230" fill="#fff7ee"></circle><ellipse cx="470" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><ellipse cx="610" cy="600" rx="22" ry="30" fill="#2a1416"></ellipse><circle cx="415" cy="665" r="26" fill="#ff9a7a"></circle><circle cx="665" cy="665" r="26" fill="#ff9a7a"></circle><ellipse cx="540" cy="690" rx="24" ry="20" fill="#6b1028"></ellipse></g><rect x="285" y="205" width="216" height="135" rx="56" fill="#6b1028"></rect><path d="M357 333 L341 390 L420 336 Z" fill="#6b1028"></path></svg>Heritage
+    <span class="lang" id="langPill">Mandarin</span>
+  </header>
+  <h1 id="hello">Hi there</h1>
+  <div id="install" class="banner" hidden></div>
+  <section id="demo" class="card demo" aria-labelledby="demoH" hidden>
+    <div class="hd"><h2 id="demoH">Stuck on a word? Say it in English.</h2><button class="ib" id="demoX" aria-label="Dismiss example"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="bub" id="demoB">我今天有一个 <mark>economics exam</mark>，但是我觉得我没有准备好。</div>
+    <div class="swap" id="demoS"><s>economics exam</s><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>经济学考试</b><span>jīngjìxué kǎoshì</span></div>
   </section>
-  <div id="capNote" class="note" hidden></div>
-  <div id="install" class="note" hidden></div>
-  <div class="pick" id="topics"></div>
-  <div class="side">
-    <section>
-      <h3>Words to bring back</h3>
-      <p id="dueText">Every English word you use lands here. Next time, your family member slips it into the conversation so you can try saying it yourself.</p>
-      <div class="chips" id="dueWords"></div>
-    </section>
-    <section>
-      <h3>Your last 7 days</h3>
-      <p id="weekText">Come back tomorrow. A few minutes a day is what makes words stick.</p>
-      <div class="days" id="days"></div>
-    </section>
-  </div>
+  <section class="card feat" id="feat" aria-label="Suggested conversation"></section>
+  <div class="seg" role="tablist" aria-label="Conversation topics" id="topicTabs"></div>
+  <ul class="convs" id="topics" role="tabpanel"></ul>
 </main>
 
-<!-- TALK -->
+<!-- TAB PAGES: shared layout for Study, Vocab and Profile -->
 <style>
-#talk{height:calc(100% - 44px - env(safe-area-inset-top));display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:10px;padding:8px max(12px,3vw);border-bottom:1px solid var(--line)}
-.bar .who{margin-right:auto;line-height:1.3}
-.bar .who strong{display:block;font-size:16px}
-.bar .who span{font-size:14px;color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:15px;transition:background .15s,border-color .15s}
-.btn:hover:not(:disabled){border-color:var(--mute)}
-.btn.main{background:var(--dom);border-color:var(--dom);color:var(--on)}
-.btn.main:hover:not(:disabled){background:var(--dom2);border-color:var(--dom2)}
-.btn.icon{width:44px;padding:0;background:transparent;border-color:transparent}
-.tools{display:flex;gap:8px;flex-wrap:wrap;padding:8px max(12px,3vw);border-bottom:1px solid var(--line);background:var(--soft)}
-.tog{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
-.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#log{flex:1;overflow-y:auto;padding:20px max(12px,3vw) 24px;display:flex;flex-direction:column;gap:14px}
-.msg{max-width:min(580px,88%);border-radius:18px;padding:12px 14px}
-.ai{align-self:flex-start;background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:6px}
-.ai .line{font:500 21px/1.5 var(--zh)}
-.ai .py{color:var(--mute);font-size:15px;margin-top:2px}
-.ai .en{font-size:15px;margin-top:4px;color:var(--mute)}
-.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.mini{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700}
-.mini svg{width:16px;height:16px}
-.me{align-self:flex-end;background:var(--dom);color:var(--on);border-bottom-right-radius:6px;font:500 18px/1.5 var(--zh)}
-.me mark{background:var(--sup);color:var(--dom2);border-radius:4px;padding:0 3px}
-.back{align-self:flex-end;max-width:min(580px,88%);margin-top:-6px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.back .zl{font:500 17px/1.5 var(--zh);text-align:right}
-.back .py,.back .fix{font-size:14px;color:var(--mute);text-align:right}
-.sys{align-self:center;color:var(--mute);font-size:14px;text-align:center;max-width:46ch;padding:8px 12px;border-radius:12px;background:var(--soft)}
-.dots{align-self:flex-start;display:flex;gap:5px;padding:16px 18px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.page{padding-top:calc(var(--safe-t) + var(--s5));padding-left:var(--pad);padding-right:var(--pad)} /* bottom padding comes from .tabbed */
+.page>header h1{font-size:var(--t-xxl);font-weight:800}
+.page>header p{color:var(--mute);font-size:var(--t-m);margin-top:2px}
+.page h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s6);display:flex;align-items:baseline;gap:var(--s2)}
+.page h2 small{font-size:var(--t-s);color:var(--mute);font-weight:700}
+.page .sub{color:var(--mute);font-size:var(--t-s);margin-top:2px}
+.prog{margin-top:var(--s5);padding:var(--s4)}
+.prog h3{font-size:var(--t-m);font-weight:700;display:flex;justify-content:space-between;gap:var(--s2)}
+.prog h3 small{font-size:var(--t-s);color:var(--mute);font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:var(--s3)}
+.day{display:grid;justify-items:center;gap:4px;font-size:var(--t-xs);color:var(--mute);font-weight:600}
+.day i{width:30px;height:30px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--on-brand)}
+.day i svg{width:16px;height:16px;stroke-width:2.6;visibility:hidden}
+.day.on i{background:var(--brand)}
+.day.on i svg{visibility:visible}
+.day.today{color:var(--ink);font-weight:800}
+.day.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand-ink)}
+.page>header.who{display:flex;align-items:center;gap:var(--s4)}
+.av{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--marigold);color:#3a1a00;font-size:26px;font-weight:800}
+.stats{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.stats li{display:grid;align-content:start;gap:2px;padding:var(--s4)}
+.stats b{font-size:var(--t-xxl);font-weight:800;line-height:1.1;color:var(--brand-ink)}
+.stats span{font-size:var(--t-s);color:var(--mute);font-weight:600;line-height:1.35}
+.page>header.split{display:flex;align-items:center;gap:var(--s3)}
+.page>header.split>div{flex:1}
+.page>header.split .btn{min-height:44px;padding:0 var(--s4)}
+.empty{margin-top:var(--s6);padding:var(--s6) var(--s5);text-align:center}
+.empty p{color:var(--mute);font-size:var(--t-m);max-width:30ch;margin:0 auto var(--s4)}
+/* inset grouped list, like iOS Settings */
+.vlist{list-style:none;margin:var(--s3) 0 0;padding:0 var(--s4);background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.vrow{display:flex;align-items:center;gap:var(--s3);padding:12px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow .t{flex:1;display:grid}
+.vrow .zl{font:700 22px/1.3 var(--zh);overflow-wrap:anywhere}
+.vrow .py{font-size:var(--t-s);color:var(--brand-ink);font-weight:600;overflow-wrap:anywhere}
+.vrow .en{font-size:var(--t-s);color:var(--mute)}
+.vrow .play{width:44px;height:44px}
+.vrow .ok{flex:none;color:var(--ok)}
+/* flashcards */
+.fnav{display:flex;align-items:center;gap:var(--s3);padding:calc(var(--safe-t) + 6px) var(--s3) 6px}
+.pbar{flex:1;height:8px;border-radius:var(--r-pill);background:var(--surface2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--brand);border-radius:var(--r-pill);transition:width var(--med) var(--ease)}
+.fnav span{font-size:var(--t-s);font-weight:700;color:var(--mute);min-width:52px;text-align:right}
+.fbody{padding:var(--s4) var(--pad) calc(var(--safe-b) + var(--s6));display:grid;gap:var(--s4)}
+.fcard{display:grid;place-items:center;align-content:center;gap:var(--s2);min-height:300px;padding:var(--s6) var(--s5);border:0;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--sh-2);text-align:center;animation:pop var(--med) var(--ease)}
+.fcard .q{font-size:var(--t-m);color:var(--mute);font-weight:600}
+.fcard .en .q{display:block;margin-bottom:var(--s1)}
+.fcard .en{font-size:var(--t-xl);font-weight:800;line-height:1.25}
+.fcard .tap{margin-top:var(--s4);font-size:var(--t-s);color:var(--brand-ink);font-weight:700}
+.fcard .zl{font:700 40px/1.25 var(--zh);overflow-wrap:anywhere;margin-top:var(--s3)}
+.fcard .py{font-size:var(--t-l);color:var(--brand-ink);font-weight:600;overflow-wrap:anywhere}
+.fcard .play{margin-top:var(--s3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.fend{text-align:center;padding-top:var(--s7)}
+.fend h2{font-size:var(--t-xl);font-weight:800;justify-content:center;margin:0}
+.fend p{color:var(--mute);margin:var(--s2) 0 var(--s6)}
+</style>
+
+<!-- STUDY: learn to read (and scenes, below) -->
+<style>
+.pbar.big{height:10px;margin-top:var(--s3)}
+.lessons{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
+.lrow{width:100%;display:flex;align-items:center;gap:var(--s3);text-align:left;padding:12px var(--s3) 12px 12px;border:0;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1);transition:transform var(--fast) var(--ease)}
+.lrow:active:not(:disabled){transform:scale(.98)}
+.lrow:disabled{opacity:1;box-shadow:none;background:var(--surface2)}
+.lrow .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand-ink);font-weight:800}
+.lrow .num svg{width:20px;height:20px;stroke-width:2.4}
+.lrow.done .num{background:var(--ok);color:var(--surface)}
+.lrow:disabled .num{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--track-line)}
+.lrow .t{flex:1;display:grid}
+.lrow b{font-size:var(--t-b)}
+.lrow .pv{font:500 var(--t-m)/1.4 var(--zh);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow:disabled b{color:var(--mute)}
+.lrow>svg{color:var(--mute);width:20px;height:20px}
+/* lesson screen */
+.lcard{display:grid;justify-items:center;gap:var(--s1);padding:var(--s7) var(--s5);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--sh-2);text-align:center;animation:pop var(--med) var(--ease)}
+.lcard .big{font:700 64px/1.2 var(--zh);overflow-wrap:anywhere}
+.lcard .r{font-size:var(--t-xl);font-weight:800;color:var(--brand-ink)}
+.lcard .en{font-size:var(--t-l);font-weight:600}
+.lcard .note{font-size:var(--t-m);color:var(--mute);max-width:30ch;margin-top:var(--s2)}
+.lcard .play{margin-top:var(--s3)}
+.qp{text-align:center;font-size:var(--t-l);font-weight:700;line-height:1.35}
+.qp b{color:var(--brand-ink);font-weight:800}
+.qp small{display:block;font-size:var(--t-m);color:var(--mute);font-weight:600}
+.qbig{display:grid;justify-items:center;gap:var(--s2)}
+.qbig .big{font:700 60px/1.2 var(--zh)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.qopts.list{grid-template-columns:1fr}
+.qopt{min-height:72px;padding:var(--s3);border-radius:var(--r-l);border:2px solid transparent;background:var(--surface);box-shadow:var(--sh-1);font:700 30px/1.25 var(--zh);color:var(--ink);transition:transform var(--fast)}
+.qopts.list .qopt{min-height:56px;font:700 var(--t-b)/1.3 "Plus Jakarta Sans",sans-serif;text-align:left;padding:var(--s3) var(--s4)}
+.qopt small{font-weight:600;color:var(--mute)}
+.qopt:active:not(:disabled){transform:scale(.97)}
+.qopt:disabled{opacity:1}
+.qopt.right{border-color:var(--ok)}
+.qopt.wrong{border-color:var(--track-line);color:var(--mute)}
+.qopt .mk{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--ok)}
+.qopt .mk svg{width:20px;height:20px;stroke-width:2.6}
+.fb{border-radius:var(--r-l);padding:var(--s3) var(--s4);font-size:var(--t-m);animation:pop var(--med) var(--ease)}
+.fb.ok{background:light-dark(#e3f4ec,#173a2e)}
+.fb.no{background:var(--gold-tint)}
+.fb b{font-family:var(--zh)}
+.lend{text-align:center;padding-top:var(--s5)}
+.lend h2{font-size:var(--t-xl);font-weight:800;justify-content:center;margin:0}
+.lend>p{color:var(--mute);margin:var(--s2) 0 0}
+.lend .vlist{text-align:left;margin:var(--s5) 0}
+</style>
+<main id="study" class="scr tabbed page" hidden aria-labelledby="studyH">
+  <header><h1 id="studyH">Learn to read</h1><p id="readN"></p></header>
+  <div class="pbar big" aria-hidden="true"><i id="readBar"></i></div>
+  <ol class="lessons" id="lessons"></ol>
+  <h2 id="scenesH">Scenes</h2>
+  <p class="sub" id="scenesSub"></p>
+  <ul class="convs" id="sceneList" aria-labelledby="scenesH"></ul>
+</main>
+
+<!-- READING LESSON (opened from Study) -->
+<main id="lesson" class="scr" hidden aria-label="Reading lesson">
+  <header class="fnav"><button class="ib" id="lessonX" aria-label="Close lesson"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pbar" aria-hidden="true"><i id="lessonBar"></i></div><span id="lessonN"></span></header>
+  <div class="fbody" id="lessonBody"></div>
+</main>
+
+<!-- VOCAB (tab id "words") -->
+<main id="words" class="scr tabbed page" hidden aria-labelledby="vocabH">
+  <header class="split"><div><h1 id="vocabH">Vocab</h1><p id="vocabN"></p></div><button class="btn main" id="practice">Practice</button></header>
+  <section class="card empty" id="vocabEmpty" hidden>
+    <p>When you say an English word in a conversation, it lands here in your family's language, ready to practice.</p>
+    <button class="btn main" id="vocabGo"></button>
+  </section>
+  <section id="vPractice" aria-labelledby="vpH">
+    <h2 id="vpH">To practice <small id="vpN"></small></h2>
+    <p class="sub">Your family member slips these into your next conversations. Try saying them yourself.</p>
+    <ul class="vlist" id="vpList"></ul>
+  </section>
+  <section id="vGot" aria-labelledby="vgH">
+    <h2 id="vgH">You've got these <small id="vgN"></small></h2>
+    <p class="sub">You said these on your own in a conversation.</p>
+    <ul class="vlist" id="vgList"></ul>
+  </section>
+</main>
+
+<!-- FLASHCARDS (opened from Vocab) -->
+<main id="cards" class="scr" hidden aria-label="Practice">
+  <header class="fnav"><button class="ib" id="cardsX" aria-label="Close practice"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pbar" aria-hidden="true"><i id="cardsBar"></i></div><span id="cardsN"></span></header>
+  <div class="fbody" id="cardsBody"></div>
+</main>
+
+<!-- PROFILE -->
+<main id="profile" class="scr tabbed page" hidden aria-labelledby="profH">
+  <header class="who"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div></header>
+  <section class="card prog" aria-label="Your last 7 days">
+    <h3>Your last 7 days <small id="weekN"></small></h3>
+    <div class="days" id="days"></div>
+  </section>
+  <ul class="stats" aria-label="Your progress">
+    <li class="card"><b id="stConv">0</b><span>conversations finished</span></li>
+    <li class="card"><b id="stVocab">0</b><span>vocab saved</span></li>
+    <li class="card"><b id="stSaid">0</b><span>words you now say on your own</span></li>
+    <li class="card"><b id="stRead">0</b><span>reading lessons done</span></li>
+  </ul>
+</main>
+
+
+<!-- CONVERSATION -->
+<style>
+#talk{position:fixed;top:var(--vvt,0px);left:50%;transform:translateX(-50%);width:min(100%,var(--colw));height:var(--vvh,100dvh);display:flex;flex-direction:column;background:var(--bg);z-index:5}
+.nav{flex:none;display:flex;align-items:center;gap:2px;padding:calc(var(--safe-t) + 4px) var(--s2) 4px;min-height:56px;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .who{flex:1;line-height:1.25;padding:0 var(--s1);white-space:nowrap}
+.nav .who strong{display:block;font-size:var(--t-m);font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.nav .who span{display:block;font-size:var(--t-xs);color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.nav .who span b{font:600 13px var(--zh);color:var(--brand-ink)}
+#end{flex:none;min-height:36px;padding:0 var(--s4);border-radius:var(--r-pill);border:0;background:var(--brand);color:var(--on-brand);font-weight:700;font-size:var(--t-s);white-space:nowrap;margin-left:2px;transition:transform var(--fast)}
+#end:active{transform:scale(.95)}
+#log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.scene{align-self:stretch;text-align:center;color:var(--mute);font-size:var(--t-s);line-height:1.45;padding:var(--s2) var(--s4) var(--s3);max-width:36ch;margin:0 auto}
+.scene b{display:block;font:700 var(--t-native)/1.3 var(--zh);color:var(--brand-ink);margin-bottom:2px}
+.msg{max-width:86%;border-radius:22px;padding:12px 16px;animation:pop var(--med) var(--ease);overflow-wrap:anywhere}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.ai{align-self:flex-start;background:var(--surface);box-shadow:var(--sh-1);border-bottom-left-radius:8px}
+.ai .line{font:500 var(--t-native)/1.55 var(--zh)}
+.ai .py{color:var(--mute);font-size:var(--t-m);margin-top:2px}
+.ai .en{font-size:var(--t-m);margin-top:var(--s1);color:var(--mute);border-top:1px solid var(--line);padding-top:var(--s1)}
+.row{display:flex;gap:var(--s2);align-items:center;margin-top:10px;flex-wrap:wrap}
+.ai .mini{background:var(--surface2);border-color:transparent}
+.me{align-self:flex-end;background:var(--brand-tint);border-bottom-right-radius:8px;font:500 19px/1.55 var(--zh)}
+.back{align-self:flex-end;max-width:90%;margin-top:-4px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rc{display:grid;justify-items:start;gap:2px;padding:10px 14px 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);max-width:100%}
+.rc .zl{font:500 18px/1.5 var(--zh);overflow-wrap:anywhere}
+.rc .py{font-size:var(--t-s);color:var(--mute)}
+.rc .mini{margin-top:6px;background:var(--surface2);border-color:transparent}
+.back .fix{font-size:var(--t-s);color:var(--mute);text-align:right;max-width:34ch}
+.sys{align-self:center;color:var(--mute);font-size:var(--t-s);text-align:center;max-width:36ch;padding:8px 14px;border-radius:var(--r-m);background:var(--surface2)}
+.dots{align-self:flex-start;display:flex;gap:5px;padding:18px 20px;border-radius:22px;border-bottom-left-radius:8px;background:var(--surface);box-shadow:var(--sh-1)}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.hint{border-radius:14px;padding:12px 14px;margin:0 max(12px,3vw) 10px;background:var(--hl);font-size:15px}
-.hint .zl{font:500 19px/1.5 var(--zh);display:block;margin-top:4px}
-#live{padding:0 max(12px,3vw);color:var(--mute);font:16px/1.5 var(--zh)}
-#live:not(:empty){padding-block:6px}
-.composer{display:flex;gap:10px;align-items:center;padding:10px max(12px,3vw) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-#mic{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--dom);color:var(--on);display:grid;place-items:center;box-shadow:0 6px 16px rgb(179 18 31/.3);transition:background .15s,box-shadow .2s}
-#mic svg{width:26px;height:26px}
-#mic.on{background:var(--acc);box-shadow:0 0 0 8px light-dark(rgb(0 133 106/.18),rgb(47 199 158/.22))}
-#draft{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font:16px var(--zh);color:var(--ink)}
+
+.dock{flex:none;padding:var(--s2) var(--s4) calc(var(--safe-b) + var(--s3));background:var(--bg);border-top:1px solid var(--line)}
+:root.kb .dock{padding-bottom:var(--s2)}
+.hint{border-radius:var(--r-l);padding:var(--s3) var(--s4);margin:var(--s1) 0 var(--s2);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-s);animation:pop var(--med) var(--ease)}
+.hint b{color:var(--ink)}
+.hint .zl{font:500 21px/1.45 var(--zh);display:block;margin-top:var(--s1);color:var(--ink);overflow-wrap:anywhere}
+.hint .mini{background:var(--surface);border-color:transparent}
+#live{color:var(--mute);font:var(--t-b)/1.5 var(--zh);text-align:center;overflow-wrap:anywhere}
+#live:not(:empty){padding:2px 0 var(--s2)}
+.microw{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:var(--s2);padding-top:var(--s2)}
+.side{display:grid;justify-items:center;gap:4px;border:0;background:none;padding:4px 0;min-height:44px;font-size:var(--t-xs);font-weight:700;color:var(--mute);line-height:1.25;text-align:center}
+.side .ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--sh-1);color:var(--ink);transition:transform var(--fast)}
+.side:active:not(:disabled) .ring{transform:scale(.92)}
+.side.help .ring{background:var(--gold-tint);color:var(--gold-ink)}
+.side span:last-child{max-width:12ch}
+.micwrap{display:grid;justify-items:center;gap:var(--s2)}
+#mic{position:relative;width:84px;height:84px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;box-shadow:0 8px 22px light-dark(rgb(140 10 20/.28),rgb(0 0 0/.5));transition:background var(--fast),transform var(--fast) var(--ease)}
+#mic:active:not(:disabled){transform:scale(.94)}
+#mic svg{width:34px;height:34px;stroke-width:2}
+#mic .stop{display:none}
+#mic.on{background:var(--listen)}
+#mic.on .mic{display:none}#mic.on .stop{display:block}
+#mic.on::before,#mic.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--listen);animation:pulse 1.6s var(--ease) infinite;pointer-events:none}
+#mic.on::after{animation-delay:.8s}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
+#mic.wait{background:var(--surface2);color:var(--mute);box-shadow:none;opacity:1}
+#mic.wait::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--brand-ink);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#micState{font-size:var(--t-s);font-weight:700;color:var(--mute);min-height:20px}
+#mic.on+#micState{color:light-dark(#b8361a,#ff8a6e)}
+@media (prefers-reduced-motion:reduce){#mic.on{box-shadow:0 0 0 8px light-dark(rgb(255 90 54/.25),rgb(255 90 54/.3))}}
+.helprow{display:flex;justify-content:center;padding-bottom:var(--s2)}
+.composer{display:flex;gap:var(--s2);align-items:center}
+#draft{flex:1;min-height:46px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);padding:0 var(--s4);font:16px var(--zh);color:var(--ink)}
+#draft:focus{outline:none;border-color:var(--brand-ink)}
 #draft::placeholder{color:var(--mute);font-family:"Plus Jakarta Sans",sans-serif}
-@media(max-width:480px){#send span{display:none}#send{width:48px;padding:0}}
+#send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
+#toMic{background:var(--surface);box-shadow:var(--sh-1)}
+
+/* scene goals checklist */
+.goals{flex:none;padding:var(--s2) var(--s4) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+.goals ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.goals li{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-s);font-weight:600;color:var(--mute)}
+.goals .ck{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--track-line);display:grid;place-items:center;color:var(--surface);transition:background var(--fast)}
+.goals .ck svg{width:13px;height:13px;stroke-width:3}
+.goals li.on{color:var(--ink)}
+.goals li.on .ck{background:var(--ok);box-shadow:none;animation:popIn .4s var(--ease)}
+.goals p{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-m);background:var(--gold-tint);color:var(--gold-ink);font-size:var(--t-s);font-weight:700}
+.goals p svg{flex:none;width:20px;height:20px;fill:currentColor;stroke:none}
+.goals p.pop{animation:popIn .5s var(--ease)}
+
+/* settings sheet */
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,var(--colw));max-width:none;max-height:85dvh;border:0;padding:var(--s3) var(--pad) calc(var(--safe-b) + var(--s5));border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--surface);color:var(--ink);box-shadow:var(--sh-3)}
+dialog.sheet[open]{animation:sheetIn var(--med) var(--ease)}
+dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto var(--s4)}
+.sheet h2{font-size:var(--t-l);font-weight:800;margin-bottom:var(--s2)}
+.sw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:60px;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.sw span{flex:1;display:grid}
+.sw b{font-size:var(--t-b)}
+.sw small{font-size:var(--t-s);color:var(--mute)}
+.sw i{flex:none;width:51px;height:31px;border-radius:16px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--track-line);position:relative;transition:background var(--fast)}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.2);transition:transform var(--fast) var(--ease)}
+.sw[aria-checked=true] i{background:var(--brand);box-shadow:none}
+.sw[aria-checked=true] i::after{transform:translateX(20px)}
+.sheet .btn{margin-top:var(--s5)}
 </style>
 <main id="talk" hidden>
-  <div class="bar">
-    <button class="btn icon" id="leave" aria-label="Back to conversations"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <header class="nav">
+    <button class="ib" id="leave" aria-label="Back to Home"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="who"><strong id="tTitle"></strong><span id="tRole"></span></div>
-    <button class="btn main" id="end">End</button>
-  </div>
-  <div class="tools">
-    <button class="tog" id="tPy" aria-pressed="false">Pinyin</button>
-    <button class="tog" id="tEn" aria-pressed="false">English</button>
-    <button class="tog" id="tVoice" aria-pressed="true">Read replies aloud</button>
-    <button class="tog" id="hintBtn">Help me say something</button>
-  </div>
+    <button class="ib" id="opts" aria-label="Conversation settings" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button id="end">End</button>
+  </header>
+  <div class="goals" id="goals" hidden><ul id="goalList" aria-label="Scene goals"></ul><p id="goalDone" role="status" hidden></p></div>
   <div id="log" aria-live="polite"></div>
-  <div class="hint" id="hint" hidden></div>
-  <div id="live"></div>
-  <form class="composer" id="form">
-    <button type="button" id="mic" aria-label="Talk"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <input id="draft" autocomplete="off" placeholder="Tap the mic, or type. English is fine">
-    <button class="btn" id="send" type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>Send</span></button>
-  </form>
+  <div class="dock">
+    <div class="hint" id="hint" role="status" hidden></div>
+    <div id="live" aria-live="polite"></div>
+    <div class="microw" id="micRow">
+      <button type="button" class="side" id="typeBtn"><span class="ring"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></span><span>Type</span></button>
+      <div class="micwrap">
+        <button type="button" id="mic" aria-label="Talk"><svg class="i mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="i stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
+        <span id="micState" aria-hidden="true">Tap to talk</span>
+      </div>
+      <button type="button" class="side help" id="hintBtn"><span class="ring"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span>Help me say something</span></button>
+    </div>
+    <div class="typing" id="typing" hidden>
+      <div class="helprow"><button type="button" class="mini" id="hintBtn2"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Help me say something</button></div>
+      <form class="composer" id="form">
+        <button type="button" class="ib" id="toMic" aria-label="Use the mic instead"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <input id="draft" autocomplete="off" enterkeyhint="send" aria-label="Your message" placeholder="Type here. English is fine">
+        <button id="send" type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+    </div>
+  </div>
 </main>
+<dialog class="sheet" id="sheet" aria-labelledby="sheetH">
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="sheetH">Conversation settings</h2>
+  <button class="sw" id="tPy" role="switch" aria-checked="false"><span><b id="tPyL">Pinyin</b><small id="tPyS">Show how each reply sounds</small></span><i aria-hidden="true"></i></button>
+  <button class="sw" id="tEn" role="switch" aria-checked="false"><span><b>English</b><small>Show what each reply means</small></span><i aria-hidden="true"></i></button>
+  <button class="sw" id="tVoice" role="switch" aria-checked="true"><span><b>Read replies aloud</b><small>Hear each reply as it arrives</small></span><i aria-hidden="true"></i></button>
+  <button class="btn wide" id="sheetDone">Done</button>
+</dialog>
 
-<!-- WRAP -->
+<!-- WRAP-UP -->
 <style>
-#wrap .top{background:var(--dom);color:var(--on);padding:36px max(16px,5vw) 34px}
-#wrap .top h1{font-size:38px;letter-spacing:-.02em}
-@media(max-width:600px){#wrap .top h1{font-size:30px}}
-#wrap .top p{margin:10px 0 0;max-width:60ch;color:#ffe9e0;font-size:17px}
-.meter{margin-top:18px;max-width:560px}
-.meter .bar2{height:12px;border-radius:99px;background:rgb(255 255 255/.2);overflow:hidden}
-.meter .bar2 i{display:block;height:100%;background:var(--sup);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.meter span{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:#ffe9e0}
-#wrap h2{font-size:20px;padding:30px max(16px,5vw) 0;max-width:1240px}
-#wrap .sub{margin:4px 0 0;padding:0 max(16px,5vw);color:var(--mute);font-size:15px}
-.list{list-style:none;margin:14px 0 0;padding:0 max(16px,5vw);max-width:1240px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 36px}
-.list li{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.list .t{flex:1}
-.list .from{font-size:14px;color:var(--mute)}
-.list .from s{text-decoration-thickness:1.5px}
-.list .zl{font:700 24px/1.3 var(--zh)}
-.list .py{font-size:15px}
-.list .ok{font-size:14px;color:var(--acc);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:10px;padding:30px max(16px,5vw) 48px}
+#wrap{padding-top:calc(var(--safe-t) + var(--s7));padding-left:var(--pad);padding-right:var(--pad)}
+.wtop{text-align:center}
+.wtop .badge{width:64px;height:64px;margin:0 auto var(--s4);border-radius:50%;display:grid;place-items:center;background:var(--gold-tint);color:var(--gold-ink);animation:popIn .5s var(--ease)}
+.wtop .badge svg{width:32px;height:32px;stroke-width:2.2}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#wTitle{font-size:var(--t-xl);font-weight:800}
+#wSub{color:var(--mute);font-size:var(--t-m);margin-top:var(--s2)}
+.meter{margin:var(--s5) auto 0;max-width:320px;text-align:left}
+.meter .bar2{height:10px;border-radius:var(--r-pill);background:var(--surface2);overflow:hidden}
+.meter .bar2 i{display:block;height:100%;background:var(--brand);border-radius:var(--r-pill);transition:width .8s var(--ease)}
+.meter>span{display:flex;justify-content:space-between;font-size:var(--t-xs);margin-top:6px;color:var(--mute);font-weight:600}
+.meter b{color:var(--ink)}
+#wrap h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s7)}
+#wrap .sub{margin-top:var(--s1);color:var(--mute);font-size:var(--t-s)}
+.wcards{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s3)}
+.wcard{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s4) var(--s4) var(--s5);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--sh-1);animation:pop .45s var(--ease) both}
+.wcard:nth-child(2){animation-delay:.06s}.wcard:nth-child(3){animation-delay:.12s}.wcard:nth-child(4){animation-delay:.18s}.wcard:nth-child(n+5){animation-delay:.24s}
+.wcard .t{flex:1;display:grid}
+.wcard .from{font-size:var(--t-xs);color:var(--mute);font-weight:600}
+.wcard .from s{text-decoration-thickness:1.5px}
+.wcard .zl{font:700 var(--t-native-l)/1.3 var(--zh);margin-top:2px;overflow-wrap:anywhere}
+.wcard .py{font-size:var(--t-m);color:var(--brand-ink);font-weight:600;overflow-wrap:anywhere}
+.wcard .ok{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);color:var(--ok);font-weight:700;margin-top:var(--s1)}
+.wcard .ok svg{width:14px;height:14px;stroke-width:2.4}
+.play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--gold-tint);color:var(--gold-ink);display:grid;place-items:center;transition:transform var(--fast)}
+.play:active{transform:scale(.92)}
+.acts{display:grid;gap:var(--s1);margin-top:var(--s7)}
 </style>
-<main id="wrap" hidden>
-  <section class="top">
+<main id="wrap" class="scr tabbed" hidden>
+  <section class="wtop">
+    <div class="badge" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1 id="wTitle">Nice. That was a real conversation.</h1>
     <p id="wSub"></p>
     <div class="meter"><div class="bar2"><i id="wBar" style="width:0"></i></div><span><b id="wShare">0% Mandarin</b><span>English</span></span></div>
   </section>
   <h2 id="wSwapsH">Your English words, in Mandarin</h2>
   <p class="sub" id="wSwapsSub">Saved. They'll come back in your next conversation.</p>
-  <ul class="list" id="wSwaps"></ul>
+  <ul class="wcards" id="wSwaps"></ul>
   <h2 id="wBackH" hidden>Words you brought back yourself</h2>
-  <ul class="list" id="wBack"></ul>
+  <ul class="wcards" id="wBack"></ul>
   <div class="acts">
-    <button class="btn main" id="again">Do this one again</button>
-    <button class="btn" id="home2">Pick another conversation</button>
+    <button class="btn main wide" id="home2">Pick another conversation</button>
+    <button class="btn ghost wide" id="again">Do this one again</button>
   </div>
 </main>
+
+<!-- TAB BAR -->
+<style>
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--colw));z-index:4;display:flex;align-items:stretch;padding:0 var(--s1) var(--safe-b);background:light-dark(rgb(255 255 255/.94),rgb(28 22 20/.94));-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tabh);min-width:44px;padding:6px 0 4px;border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.01em;position:relative}
+.tab svg{width:25px;height:25px;transition:transform var(--fast) var(--ease)}
+.tab svg .f{transition:fill var(--fast)}
+.tab:active svg{transform:scale(.88)}
+.tab[aria-current=page]{color:var(--brand-ink);font-weight:800}
+.tab[aria-current=page] svg .f{fill:currentColor}
+.tab[aria-current=page] svg .d{stroke:var(--surface)}
+.tab.home .orb{width:54px;height:54px;margin:-29px 0 0;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--brand-ink);box-shadow:0 0 0 1px var(--line),var(--sh-2);transition:background var(--fast),transform var(--fast) var(--ease)}
+.tab.home:active .orb{transform:scale(.92)}
+.tab.home:active svg{transform:none}
+.tab.home svg{width:27px;height:27px}
+.tab.home[aria-current=page] .orb{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 16px light-dark(rgb(140 10 20/.3),rgb(0 0 0/.5))}
+.tab.home[aria-current=page]{color:var(--brand-ink)}
+.tab.home[aria-current=page] .orb svg .f{fill:var(--on-brand)}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
 
 <script>
 {
@@ -252,10 +578,29 @@ const LANGS = {
 };
 const LANG = location.pathname.startsWith("/telugu") ? LANGS.te : LANGS.zh;
 const SHEET = "https://script.google.com/macros/s/AKfycbw7JUF_Itrvv0IWLa_KlM6KGSWY7AFhlvbYwZDrZdr3gGOu-zOCqGd3eYs5-bM7O8VVbw/exec";
+const svg = (inner, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 const ICON = {
-  play: '<svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-  arrow: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  play: svg('<path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  chev: svg('<path d="M9 5l7 7-7 7"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')
 };
+
+// ---------- tabs ----------
+// Order is the order in the bar. Shapes with class "f" fill in when the tab is active; "d" are
+// detail lines that switch to the bar color so they stay visible on a filled shape.
+// A tab is a <main id="..."> screen with a render(), or, with go(), an action instead of a screen.
+const TABS = [
+  { id: "study", label: "Study", icon: '<path class="f" d="M12 6.8C10.2 5.4 7.4 4.8 4 5.2v13.3c3.4-.4 6.2.2 8 1.6 1.8-1.4 4.6-2 8-1.6V5.2c-3.4-.4-6.2.2-8 1.6z"/><path class="d" d="M12 6.8v13.3"/>', render: () => renderStudy() },
+  { id: "speak", label: "Talk", icon: '<path class="f" d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5z"/><path class="d" d="M8 9.5h8M8 12.5h5"/>', go: () => openMission(nextConversation().id) },
+  { id: "home", label: "Home", icon: '<path class="f" d="M4 10.2L12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>', render: () => renderHome() },
+  { id: "words", label: "Vocab", icon: '<rect class="f" x="3.5" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8 4h10.5A1.5 1.5 0 0 1 20 5.5V16"/>', render: () => renderVocab() },
+  { id: "profile", label: "Profile", icon: '<circle class="f" cx="12" cy="8.2" r="3.7"/><path class="f" d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6z"/>', render: () => renderProfile() }
+];
+$("tabbar").innerHTML = TABS.map(t => `<button class="tab${t.id === "home" ? " home" : ""}" data-tab="${t.id}">${t.id === "home" ? `<span class="orb">${svg(t.icon)}</span>` : svg(t.icon)}<span>${t.label}</span></button>`).join("");
 
 const TOPICS = [
   { name: "Family", zh: "家人", missions: [
@@ -287,17 +632,128 @@ const TOPICS_TE = [
 ];
 if (LANG.id === "te") TOPICS.splice(0, TOPICS.length, ...TOPICS_TE);
 const MISSIONS = TOPICS.flatMap(t => t.missions);
+// Scenes: short role-plays on the Study tab. Prompts live in chat.mjs; goal ids must match it.
+const SCENES = {
+  zh: [
+    { id: "boba", title: "Order at a boba shop", role: "Cashier", roleZh: "店员", setup: "You're at the counter. Order a drink the way you like it.",
+      goals: [{ id: "greet", en: "Say hello" }, { id: "order", en: "Order a drink" }, { id: "sweet", en: "Say how sweet you want it" }] },
+    { id: "fruit", title: "Buy fruit at the market", role: "Fruit seller", roleZh: "老板", setup: "You stop at a fruit stall. Get what you came for.",
+      goals: [{ id: "ask", en: "Ask for a fruit" }, { id: "price", en: "Ask how much it is" }, { id: "thanks", en: "Say thank you" }] }
+  ],
+  te: [
+    { id: "tiffin", title: "Order at a tiffin place", role: "Anna", roleZh: "అన్న", setup: "Breakfast at a busy tiffin center. Get what you're hungry for.",
+      goals: [{ id: "greet", en: "Say hello" }, { id: "order", en: "Order a tiffin" }, { id: "price", en: "Ask how much it is" }] },
+    { id: "veggies", title: "Buy vegetables at the market", role: "Vegetable seller", roleZh: "ఆంటీ", setup: "You're buying vegetables for the week.",
+      goals: [{ id: "ask", en: "Ask for a vegetable" }, { id: "price", en: "Ask the price" }, { id: "bargain", en: "Ask for a better price" }] }
+  ]
+}[LANG.id];
+
+// ================= READING LESSONS: all "Learn to read" content =================
+// One list per language, in unlock order, 5 items per lesson.
+//   s = what's written   r = how it sounds (pinyin, or romanized Telugu)
+//   en = meaning (words only; single letters have none)   note = a short tip shown while learning
+// Telugu lessons only use letters taught in an earlier lesson or in the same one.
+const READING = {
+  zh: [
+    { id: "family", title: "Family", items: [
+      { s: "妈妈", r: "māma", en: "mom" },
+      { s: "爸爸", r: "bàba", en: "dad" },
+      { s: "奶奶", r: "nǎinai", en: "grandma (dad's mom)" },
+      { s: "爷爷", r: "yéye", en: "grandpa (dad's dad)" },
+      { s: "姐姐", r: "jiějie", en: "older sister" } ] },
+    { id: "food", title: "Food", items: [
+      { s: "吃", r: "chī", en: "to eat" },
+      { s: "饭", r: "fàn", en: "rice, a meal" },
+      { s: "面", r: "miàn", en: "noodles" },
+      { s: "水", r: "shuǐ", en: "water" },
+      { s: "茶", r: "chá", en: "tea" } ] },
+    { id: "greet", title: "Greetings", items: [
+      { s: "你好", r: "nǐ hǎo", en: "hello" },
+      { s: "谢谢", r: "xièxie", en: "thank you" },
+      { s: "再见", r: "zàijiàn", en: "goodbye" },
+      { s: "对不起", r: "duìbuqǐ", en: "sorry" },
+      { s: "没关系", r: "méi guānxi", en: "it's okay" } ] },
+    { id: "home", title: "At home", items: [
+      { s: "家", r: "jiā", en: "home, family" },
+      { s: "门", r: "mén", en: "door" },
+      { s: "床", r: "chuáng", en: "bed" },
+      { s: "电视", r: "diànshì", en: "TV" },
+      { s: "手机", r: "shǒujī", en: "cell phone" } ] },
+    { id: "school", title: "School", items: [
+      { s: "学校", r: "xuéxiào", en: "school" },
+      { s: "老师", r: "lǎoshī", en: "teacher" },
+      { s: "学生", r: "xuésheng", en: "student" },
+      { s: "考试", r: "kǎoshì", en: "exam" },
+      { s: "书", r: "shū", en: "book" } ] },
+    { id: "feel", title: "Feelings", items: [
+      { s: "开心", r: "kāixīn", en: "happy" },
+      { s: "累", r: "lèi", en: "tired" },
+      { s: "饿", r: "è", en: "hungry" },
+      { s: "忙", r: "máng", en: "busy" },
+      { s: "生气", r: "shēngqì", en: "angry" } ] }
+  ],
+  te: [
+    { id: "first", title: "First letters", items: [
+      { s: "అ", r: "a", note: "The first letter. It's the a in amma." },
+      { s: "మ", r: "ma" },
+      { s: "న", r: "na" },
+      { s: "మా", r: "maa", en: "our", note: "The hook ా stretches a into aa: మ ma becomes మా maa." },
+      { s: "నా", r: "naa", en: "my", note: "Same hook: న na becomes నా naa." } ] },
+    { id: "double", title: "Double letters", items: [
+      { s: "మ్మ", r: "mma", note: "A second m tucks in under the first. That doubles it." },
+      { s: "న్న", r: "nna", note: "A doubled n, the same way." },
+      { s: "అమ్మ", r: "amma", en: "mom", note: "అ a, then మ్మ mma." },
+      { s: "నాన్న", r: "naanna", en: "dad", note: "నా naa, then న్న nna." },
+      { s: "అన్న", r: "anna", en: "older brother" } ] },
+    { id: "thaka", title: "tha and ka", items: [
+      { s: "త", r: "tha", note: "A soft t, with your tongue against your teeth." },
+      { s: "తాత", r: "thaatha", en: "grandpa" },
+      { s: "క", r: "ka" },
+      { s: "అక్క", r: "akka", en: "older sister", note: "A doubled k, like the doubled m in amma." },
+      { s: "అత్త", r: "attha", en: "aunt (dad's sister)" } ] },
+    { id: "pa", title: "pa and the i sign", items: [
+      { s: "ప", r: "pa" },
+      { s: "పాప", r: "paapa", en: "baby, little girl" },
+      { s: "ని", r: "ni", note: "The loop ి on top turns a into i: న na becomes ని ni." },
+      { s: "పిన్ని", r: "pinni", en: "aunt (mom's younger sister)" },
+      { s: "మామ", r: "maama", en: "uncle (mom's brother)" } ] },
+    { id: "food", title: "Food words", items: [
+      { s: "ల", r: "la" },
+      { s: "లు", r: "lu", note: "The hook ు on the side turns a into u: ల la becomes లు lu." },
+      { s: "పాలు", r: "paalu", en: "milk" },
+      { s: "పప్పు", r: "pappu", en: "dal" },
+      { s: "అన్నం", r: "annam", en: "rice", note: "The small circle ం at the end says m." } ] },
+    { id: "yesno", title: "Yes and no", items: [
+      { s: "ద", r: "da", note: "A soft d, with your tongue against your teeth." },
+      { s: "వ", r: "va" },
+      { s: "అవును", r: "avunu", en: "yes" },
+      { s: "లేదు", r: "ledu", en: "no, there isn't", note: "The mark ే turns a into a long e: ల la becomes లే le." },
+      { s: "కాదు", r: "kaadu", en: "no, it isn't" } ] }
+  ]
+};
+const LESSONS = READING[LANG.id];
 
 // ---------- this browser's storage ----------
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let ME = LS.get("h_me", null);                 // { name, code, vid }
 let WORDS = LS.get(LANG.keys + "words", []), SESS = LS.get(LANG.keys + "sess", []);
-let S = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
+const CONV = LS.get(LANG.keys + "live", null) || { screen: "home", mid: null, turns: [], swaps: [], back: [], showPy: false, showEn: false, voice: true };
+if (typeof CONV.done !== "boolean") CONV.done = !(CONV.screen === "talk" && CONV.turns && CONV.turns.length);
+// A scene in progress is kept apart from the conversation, so neither one overwrites the other.
+const SCN = Object.assign({ screen: "study", mid: null, turns: [], swaps: [], back: [], goals: [], done: true }, LS.get(LANG.keys + "scene", null) || {}, { kind: "scene" });
+if (!Array.isArray(SCN.goals)) SCN.goals = [];
+let S = CONV;   // whichever of the two is on screen
+let SCENE_LOG = LS.get(LANG.keys + "scenes", []); // finished scenes: { id, at, day, scene, goals, turns }
+// reading progress: { done: { lessonId: day first finished }, days: [days a lesson was finished] }
+let READ = LS.get(LANG.keys + "read", null) || { done: {}, days: [] };
+let RUN = LS.get(LANG.keys + "lesson", null); // the lesson in progress, so a reload picks it up
 let busy = false;
-const saveLive = () => LS.set(LANG.keys + "live", S);
+const saveState = st => LS.set(LANG.keys + (st.kind === "scene" ? "scene" : "live"), st);
+const saveLive = () => saveState(S);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const mission = () => MISSIONS.find(m => m.id === S.mid);
+const missionOf = st => (st.kind === "scene" ? SCENES : MISSIONS).find(m => m.id === st.mid);
+const mission = () => missionOf(S);
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return "w" + h.toString(36); };
 const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 // Most Telugu heritage speakers can't read Telugu script, so Telugu shows romanized first.
@@ -338,40 +794,218 @@ function errText(e) {
 }
 
 // ---------- screens ----------
+const SCREENS = ["gate", "talk", "wrap", "cards", "lesson", ...TABS.filter(t => !t.go).map(t => t.id)];
+const NO_BAR = ["gate", "talk", "cards", "lesson"];
 function show(name) {
+  if (S.kind === "scene" && name !== "talk" && name !== "wrap") { S.screen = name; saveLive(); S = CONV; }
   S.screen = name;
-  for (const id of ["gate", "home", "talk", "wrap"]) $(id).hidden = id !== name;
-  if (name === "home") renderHome();
+  for (const id of SCREENS) $(id).hidden = id !== name;
+  $("tabbar").hidden = NO_BAR.includes(name);
+  for (const b of $("tabbar").children) b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  const tab = TABS.find(t => t.id === name); if (tab && tab.render) tab.render();
+  if (name !== "talk" && $("sheet").open) $("sheet").close();
   window.scrollTo(0, 0);
   saveLive();
 }
+
+// ---------- home ----------
+let topicIx = -1;
+function suggested() {
+  const last = new Map(); for (const s of SESS) last.set(s.mission, Math.max(last.get(s.mission) || 0, s.at || 0));
+  return MISSIONS.find(m => !last.has(m.id)) || [...MISSIONS].sort((a, b) => last.get(a.id) - last.get(b.id))[0];
+}
+// One answer for both the featured card and the Talk tab.
+const unfinished = (st = CONV) => !st.done && st.turns.some(t => t.who !== "sys") ? missionOf(st) || null : null;
+const nextConversation = () => unfinished() || suggested();
+function greeting() { const h = new Date().getHours(); return h < 5 ? "Hi" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
 function renderHome() {
-  $("topics").innerHTML = TOPICS.map(t => `<section><h2>${esc(t.name)} <span>${esc(t.zh)}</span></h2><ul>
-    ${t.missions.map(m => `<li><button class="mission" data-m="${m.id}"><strong>${esc(m.title)}</strong><small>${esc(m.setup)}</small><em>${esc(m.roleZh)}</em></button></li>`).join("")}</ul></section>`).join("");
-  const due = dueWords();
-  $("dueWords").innerHTML = due.map(w => `<span class="chip"><b>${esc(mainOf(w.zh, w.py))}</b>${esc(w.en)}</span>`).join("");
-  $("dueText").textContent = due.length
-    ? "Your family member will slip these into your next conversation. Try saying them yourself."
-    : "Every English word you use lands here. Next time, your family member slips it into the conversation so you can try saying it yourself.";
-  const days = new Set(SESS.map(s => s.day)), cells = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); cells.push({ k: dayKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), today: i === 0 }); }
-  $("days").innerHTML = cells.map(c => `<div class="day${days.has(c.k) ? " on" : ""}${c.today ? " today" : ""}"><i></i>${esc(c.label)}</div>`).join("");
-  const n = cells.filter(c => days.has(c.k)).length, said = WORDS.filter(w => w.said).length;
-  $("weekText").textContent = n
-    ? `You practiced on ${n} of the last 7 days${said ? `, and you now say ${said} word${said === 1 ? "" : "s"} yourself that you used to say in English` : ""}.`
-    : "Come back tomorrow. A few minutes a day is what makes words stick.";
+  const first = String(ME?.name || "").trim().split(/\s+/)[0];
+  $("hello").textContent = first ? `${greeting()}, ${first}` : greeting();
+  $("demo").hidden = !!LS.get(LANG.keys + "nodemo", false) || SESS.length > 0;
+  const f = nextConversation(), done = SESS.some(s => s.mission === f.id);
+  $("feat").innerHTML = `<div class="who"><b>${esc(f.roleZh)}</b><span>${esc(f.role)}</span>${done ? `<span class="done">${ICON.check}Done</span>` : ""}</div><h2>${esc(f.title)}</h2><p>${esc(f.setup)}</p>
+    <button class="btn main wide" data-m="${f.id}">${ICON.mic}${unfinished() ? "Keep talking" : "Start talking"}</button>`;
+  if (topicIx < 0) topicIx = Math.max(0, TOPICS.findIndex(t => t.missions.includes(f)));
+  renderTopic(false);
   renderInstall();
 }
+// Newest first: later "added" days first, and within a day, the word saved last.
+const byNewest = list => list.map((w, i) => [w, i]).sort((a, b) => (b[0].added || "").localeCompare(a[0].added || "") || b[1] - a[1]).map(x => x[0]);
+const vocabRow = w => `<li class="vrow"><div class="t"><span class="zl">${esc(mainOf(w.zh, w.py))}</span>${subOf(w.zh, w.py) ? `<span class="py">${esc(subOf(w.zh, w.py))}</span>` : ""}<span class="en">${esc(w.en)}</span></div>${w.said ? `<span class="ok" role="img" aria-label="You said this one yourself">${ICON.check}</span>` : ""}${hasVoice() ? `<button class="play" data-say="${esc(w.id)}" aria-label="Hear ${esc(mainOf(w.zh, w.py))}">${ICON.play}</button>` : ""}</li>`;
+function renderVocab() {
+  const todo = byNewest(WORDS.filter(w => !w.said)), got = byNewest(WORDS.filter(w => w.said));
+  $("vocabN").textContent = WORDS.length ? `${WORDS.length} word${WORDS.length === 1 ? "" : "s"} saved` : "";
+  $("practice").hidden = !WORDS.length;
+  $("vocabEmpty").hidden = !!WORDS.length;
+  $("vocabGo").innerHTML = `${ICON.mic}Start talking`;
+  $("vPractice").hidden = !todo.length; $("vGot").hidden = !got.length;
+  $("vpN").textContent = todo.length; $("vgN").textContent = got.length;
+  $("vpList").innerHTML = todo.map(vocabRow).join("");
+  $("vgList").innerHTML = got.map(vocabRow).join("");
+}
+
+// ---------- flashcards: English first, tap to reveal. Never marks a word as said. ----------
+let FC = null; // { deck: [ids], queue: [ids], pos, again: Set of ids already sent back, firstTry: count, flipped }
+function startCards() {
+  const deck = [...byNewest(WORDS.filter(w => !w.said)), ...byNewest(WORDS.filter(w => w.said))].slice(0, 10).map(w => w.id);
+  if (!deck.length) return;
+  FC = { deck, queue: [...deck], pos: 0, again: new Set(), firstTry: 0, flipped: false };
+  show("cards"); renderCards();
+}
+function renderCards() {
+  if (!FC) { show("words"); return; }
+  const total = FC.queue.length, done = FC.pos >= total, w = !done && WORDS.find(x => x.id === FC.queue[FC.pos]);
+  $("cardsBar").style.width = Math.round(100 * Math.min(FC.pos, total) / total) + "%";
+  $("cardsN").textContent = done ? "" : `${FC.pos + 1} of ${total}`;
+  if (done) {
+    $("cardsBody").innerHTML = `<div class="fend"><h2>Nice practice.</h2><p>You knew ${FC.firstTry} of ${FC.deck.length} on the first try.</p><button class="btn main wide" id="cardsDone">Done</button></div>`;
+    $("cardsDone").onclick = () => { FC = null; show("words"); };
+    return;
+  }
+  const word = esc(mainOf(w.zh, w.py)), sub = subOf(w.zh, w.py);
+  $("cardsBody").innerHTML = FC.flipped
+    ? `<div class="fcard" aria-live="polite"><span class="q">${esc(w.en)}</span><span class="zl">${word}</span>${sub ? `<span class="py">${esc(sub)}</span>` : ""}${hasVoice() ? `<button class="play" id="cardSay" aria-label="Hear ${word}">${ICON.play}</button>` : ""}</div>
+       <div class="two"><button class="btn" id="cardAgain">Again</button><button class="btn main" id="cardGot">Got it</button></div>`
+    : `<button class="fcard" id="cardFlip"><span class="en"><span class="q">How do you say</span> ${esc(w.en)}?</span><span class="tap">Tap to see it</span></button>`;
+  const flip = $("cardFlip"); if (flip) { flip.onclick = () => { FC.flipped = true; renderCards(); $("cardGot").focus(); }; flip.focus(); return; }
+  if ($("cardSay")) $("cardSay").onclick = () => sayWord(w.zh);
+  $("cardGot").onclick = () => { if (!FC.again.has(w.id)) FC.firstTry++; next(); };
+  // a missed card comes back once, at the end
+  $("cardAgain").onclick = () => { if (!FC.again.has(w.id)) { FC.again.add(w.id); FC.queue.push(w.id); } next(); };
+  function next() { FC.pos++; FC.flipped = false; renderCards(); }
+}
+
+// a practice day is any day with a finished conversation, reading lesson or scene
+const practiceDays = () => new Set([...SESS.map(s => s.day), ...(READ.days || []), ...SCENE_LOG.map(c => c.day)]);
+function renderProfile() {
+  const first = String(ME?.name || "").trim().split(/\s+/)[0];
+  $("profH").textContent = first || "Profile";
+  $("profAv").textContent = first ? [...first][0].toUpperCase() : "";
+  $("profLang").textContent = `Learning ${LANG.name}`;
+  $("stConv").textContent = SESS.length;
+  $("stVocab").textContent = WORDS.length;
+  $("stSaid").textContent = WORDS.filter(w => w.said).length;
+  $("stRead").textContent = Object.keys(READ.done || {}).length;
+  const days = practiceDays(), cells = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); cells.push({ k: dayKey(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), full: d.toLocaleDateString(undefined, { weekday: "long" }), today: i === 0 }); }
+  $("days").innerHTML = cells.map(c => `<div class="day${days.has(c.k) ? " on" : ""}${c.today ? " today" : ""}" role="img" aria-label="${esc(c.full)}${c.today ? ", today" : ""}: ${days.has(c.k) ? "practiced" : "not practiced"}"><i>${ICON.check}</i><span aria-hidden="true">${esc(c.label)}</span></div>`).join("");
+  $("weekN").textContent = `${cells.filter(c => days.has(c.k)).length} of 7 days`;
+}
+function renderTopic(animate) {
+  const doneIds = new Set(SESS.map(s => s.mission)), featId = nextConversation().id;
+  $("topicTabs").innerHTML = TOPICS.map((t, i) => `<button role="tab" id="tt${i}" aria-selected="${i === topicIx}" aria-controls="topics" tabindex="${i === topicIx ? 0 : -1}" data-t="${i}">${esc(t.name)}</button>`).join("");
+  $("topics").setAttribute("aria-labelledby", "tt" + topicIx);
+  $("topics").innerHTML = TOPICS[topicIx].missions.filter(m => m.id !== featId).map(m => `<li><button class="conv" data-m="${m.id}"><span class="t">${esc(m.title)}</span>
+    <span class="w">With ${esc(m.role)} <b>${esc(m.roleZh)}</b>${doneIds.has(m.id) ? `<span class="done">${ICON.check}Done</span>` : ""}</span>${ICON.chev}</button></li>`).join("");
+  if (animate) { const ul = $("topics"); ul.classList.remove("swapin"); void ul.offsetWidth; ul.classList.add("swapin"); }
+}
+$("topicTabs").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b && +b.dataset.t !== topicIx) { topicIx = +b.dataset.t; renderTopic(true); $("tt" + topicIx).focus(); } });
+$("topicTabs").addEventListener("keydown", e => {
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+  e.preventDefault(); topicIx = (topicIx + d + TOPICS.length) % TOPICS.length; renderTopic(true); $("tt" + topicIx).focus();
+});
+$("demoX").addEventListener("click", () => { LS.set(LANG.keys + "nodemo", true); $("demo").hidden = true; });
+
+// ---------- study: learn to read ----------
+const lessonOpen = i => i === 0 || !!READ.done[LESSONS[i - 1].id];
+function renderStudy() {
+  const n = LESSONS.filter(l => READ.done[l.id]).length;
+  $("readN").textContent = `Short lessons, about 2 minutes each. ${n} of ${LESSONS.length} done.`;
+  $("readBar").style.width = Math.round(100 * n / LESSONS.length) + "%";
+  $("lessons").innerHTML = LESSONS.map((l, i) => {
+    const done = !!READ.done[l.id], open = lessonOpen(i), going = RUN && RUN.id === l.id;
+    return `<li><button class="lrow${done ? " done" : ""}" data-lesson="${i}" ${open ? "" : "disabled"} aria-label="Lesson ${i + 1}: ${esc(l.title)}${done ? ", done" : open ? (going ? ", in progress" : "") : ", locked until you finish the lesson before it"}">
+      <span class="num" aria-hidden="true">${done ? ICON.check : open ? i + 1 : ICON.lock}</span>
+      <span class="t"><b>${esc(l.title)}</b><span class="pv">${l.items.map(x => esc(x.s)).join("  ")}</span></span>${open ? ICON.chev : ""}</button></li>`;
+  }).join("");
+  renderScenes();
+}
+function renderScenes() {
+  const going = unfinished(SCN), best = new Map();
+  for (const c of SCENE_LOG) best.set(c.scene, Math.max(best.get(c.scene) || 0, c.goals || 0));
+  $("scenesSub").textContent = `Short role-plays. Get something done in ${LANG.name}.`;
+  $("sceneList").innerHTML = SCENES.map(sc => {
+    const live = going && going.id === sc.id, all = (best.get(sc.id) || 0) >= sc.goals.length;
+    return `<li><button class="conv" data-scene="${sc.id}"><span class="t">${esc(sc.title)}</span>
+      <span class="w">With ${esc(sc.role)} <b>${esc(sc.roleZh)}</b>${live ? `<span class="going">Keep going</span>` : all ? `<span class="done">${ICON.check}All 3 goals</span>` : `<span>3 goals</span>`}</span>${ICON.chev}</button></li>`;
+  }).join("");
+}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const options = (n, i) => shuffle([i, ...shuffle([...Array(n).keys()].filter(x => x !== i)).slice(0, 3)]);
+// See and hear each item, then one question per item: "which one says ___?" and "what does this say?"
+// take turns. A missed question comes back once at the end.
+function startLesson(ix) {
+  const l = LESSONS[ix], n = l.items.length;
+  const qs = shuffle([...Array(n).keys()]).map((i, k) => ({ t: "q", i, kind: k % 2 ? "read" : "pick", opts: options(n, i) }));
+  RUN = { id: l.id, steps: [...l.items.map((_, i) => ({ t: "learn", i })), ...qs], pos: 0, ans: null, missed: 0 };
+  LS.set(LANG.keys + "lesson", RUN); show("lesson"); renderLesson();
+}
+const sayItem = it => it.r && sayWord(it.s);
+function renderLesson() {
+  const l = RUN && LESSONS.find(x => x.id === RUN.id);
+  if (!l) { RUN = null; LS.set(LANG.keys + "lesson", null); show("study"); return; }
+  const save = () => LS.set(LANG.keys + "lesson", RUN), body = $("lessonBody"), voice = hasVoice();
+  $("lessonBar").style.width = Math.round(100 * RUN.pos / RUN.steps.length) + "%";
+  $("lessonN").textContent = "";
+  const playBtn = (it, id) => voice ? `<button class="play" id="${id}" aria-label="Hear ${esc(it.r)}">${ICON.play}</button>` : "";
+  if (RUN.pos >= RUN.steps.length) return finishLesson(l);
+  const st = RUN.steps[RUN.pos], it = l.items[st.i];
+  if (st.t === "learn") {
+    const last = RUN.steps[RUN.pos + 1]?.t !== "learn";
+    body.innerHTML = `<div class="lcard"><span class="big" lang="${LANG.id}">${esc(it.s)}</span><span class="r">${esc(it.r)}</span>${it.en ? `<span class="en">${esc(it.en)}</span>` : ""}${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}${playBtn(it, "lSay")}</div>
+      <button class="btn main wide" id="lNext">${last ? "Start the quiz" : "Next"}</button>`;
+    if ($("lSay")) $("lSay").onclick = () => sayItem(it);
+    $("lNext").onclick = () => { RUN.pos++; save(); renderLesson(); };
+    $("lNext").focus(); return;
+  }
+  const label = x => `${esc(x.r)}${x.en ? ` <small>· ${esc(x.en)}</small>` : ""}`;
+  const head = st.kind === "pick"
+    ? `<p class="qp">Which one says <b>${esc(it.r)}</b>?${it.en ? `<small>${esc(it.en)}</small>` : ""}</p>${voice ? `<div class="qbig">${playBtn(it, "lSay")}</div>` : ""}`
+    : `<div class="qbig"><span class="big" lang="${LANG.id}">${esc(it.s)}</span></div><p class="qp">What does this say?</p>`;
+  const a = RUN.ans;
+  const opts = st.opts.map(o => { const x = l.items[o], right = a && o === st.i, wrong = a && o === a.pick && !a.ok;
+    return `<button class="qopt${right ? " right" : ""}${wrong ? " wrong" : ""}" data-o="${o}" ${a ? "disabled" : ""}>${st.kind === "pick" ? `<span lang="${LANG.id}">${esc(x.s)}</span>` : label(x)}${right ? `<span class="mk" role="img" aria-label="correct">${ICON.check}</span>` : ""}</button>`; }).join("");
+  const fb = !a ? "" : a.ok
+    ? `<div class="fb ok" role="status">Yes. <b>${esc(it.s)}</b> says ${esc(it.r)}${it.en ? `, ${esc(it.en)}` : ""}.</div>`
+    : `<div class="fb no" role="status">That's okay. <b>${esc(it.s)}</b> says ${esc(it.r)}${it.en ? `, ${esc(it.en)}` : ""}. It'll come back once more.</div>`;
+  body.innerHTML = head + `<div class="qopts${st.kind === "read" ? " list" : ""}">${opts}</div>${fb}${a ? `<button class="btn main wide" id="lNext">Continue</button>` : ""}`;
+  if ($("lSay")) $("lSay").onclick = () => sayItem(it);
+  if (a) { $("lNext").onclick = () => { RUN.pos++; RUN.ans = null; save(); renderLesson(); }; $("lNext").focus(); return; }
+  body.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    const pick = +b.dataset.o, ok = pick === st.i;
+    RUN.ans = { pick, ok };
+    if (!ok) { RUN.missed++; if (!st.retry) RUN.steps.push({ t: "q", i: st.i, kind: st.kind, opts: options(l.items.length, st.i), retry: true }); }
+    save(); renderLesson();
+  });
+}
+function finishLesson(l) {
+  const today = dayKey(new Date());
+  if (!READ.done[l.id]) READ.done[l.id] = today;
+  if (!READ.days.includes(today)) READ.days.push(today);
+  LS.set(LANG.keys + "read", READ);
+  log("lesson_done", `${l.id} | ${RUN.missed} missed | ${Object.keys(READ.done).length} of ${LESSONS.length} lessons`);
+  RUN = null; LS.set(LANG.keys + "lesson", null);
+  const words = l.items.filter(x => x.en);
+  $("lessonBar").style.width = "100%";
+  $("lessonBody").innerHTML = `<div class="lend"><div class="wtop"><div class="badge" aria-hidden="true">${ICON.check}</div></div><h2>${esc(l.title)}: done</h2><p>You can read these now.</p>
+    <ul class="vlist">${words.map(x => `<li class="vrow"><div class="t"><span class="zl" lang="${LANG.id}">${esc(x.s)}</span><span class="py">${esc(x.r)}</span><span class="en">${esc(x.en)}</span></div></li>`).join("")}</ul>
+    <button class="btn main wide" id="lDone">Back to Study</button></div>`;
+  $("lDone").onclick = () => show("study"); $("lDone").focus();
+}
+$("lessons").addEventListener("click", e => { const b = e.target.closest("[data-lesson]"); if (!b) return; const i = +b.dataset.lesson;
+  if (RUN && RUN.id === LESSONS[i].id) { show("lesson"); renderLesson(); } else startLesson(i); });
+$("lessonX").addEventListener("click", () => { stopSay(); show("study"); });
 
 // ---------- home screen install ----------
 let deferred = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; renderInstall(); });
 function renderInstall() {
   const el = $("install");
-  if (standalone() || LS.get("h_noinstall", false)) { el.hidden = true; return; }
+  const anyDone = SESS.length || LS.get(LANG.id === "te" ? "h_sess" : "h_te_sess", []).length;
+  if (!anyDone || standalone() || LS.get("h_noinstall", false)) { el.hidden = true; return; }
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (deferred) { el.hidden = false; el.innerHTML = `Put Heritage on your home screen so it opens like an app. <button class="mini" id="instGo">Add to home screen</button> <button class="mini" id="instNo">Not now</button>`; }
-  else if (ios) { el.hidden = false; el.innerHTML = `Put Heritage on your home screen: tap the Share button in Safari, then <b>Add to Home Screen</b>. <button class="mini" id="instNo">Got it</button>`; }
+  if (deferred) { el.hidden = false; el.innerHTML = `<span>Open Heritage like an app.</span><button class="mini" id="instGo">Add to Home Screen</button><button class="ib" id="instNo" aria-label="Not now">${ICON.x}</button>`; }
+  else if (ios) { el.hidden = false; el.innerHTML = `<span>Add to your Home Screen: tap Share in Safari, then <b>Add to Home Screen</b>.</span><button class="ib" id="instNo" aria-label="Dismiss">${ICON.x}</button>`; }
   else { el.hidden = true; return; }
   const go = $("instGo"); if (go) go.onclick = async () => { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; renderInstall(); };
   $("instNo").onclick = () => { LS.set("h_noinstall", true); el.hidden = true; };
@@ -381,7 +1015,7 @@ function renderInstall() {
 function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
 // Who is talking decides the voice: dads, uncles and grandpas get a male voice (or a lower pitch
 // when the phone only has one voice), grandparents talk a little slower.
-const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha)$/;
+const MALE_ROLES = /^(Dad|Uncle|Grandpa|Nanna|Babai|Thatha|Anna)$/;
 const OLD_ROLES = /^(Grandma|Grandpa|Ammamma|Thatha)$/;
 const MALE_VOICE = /\b(male|man|li-?mu|kangkang|yunxi|yunyang|yunjian|mohan|ravi|hemant|prabhat|aaron|daniel|fred)\b/i;
 const FEMALE_VOICE = /\b(female|woman|ting-?ting|yu-?shu|mei-?jia|sin-?ji|xiaoxiao|huihui|yaoyao|shruti|lekha|samantha|karen|victoria)\b/i;
@@ -408,23 +1042,60 @@ function say(text, force, who) {
     ss.speak(u);
   } catch (e) {}
 }
-try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+// Is there a voice for this language on this phone? Without one (common for Telugu), audio buttons
+// are hidden and the romanized text does the job instead.
+function langVoices() {
+  try { const all = speechSynthesis.getVoices(), base = LANG.code.split("-")[0];
+    const vs = all.filter(v => v.lang.replace("_", "-").toLowerCase() === LANG.code.toLowerCase());
+    return vs.length ? vs : all.filter(v => v.lang.toLowerCase().startsWith(base)); } catch (e) { return []; }
+}
+const hasVoice = () => langVoices().length > 0;
+const sayWord = text => { if (hasVoice()) say(text, true); };
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { const t = TABS.find(x => x.id === S.screen); if (t && t.render) t.render(); if (S.screen === "cards") renderCards(); if (typeof renderLesson === "function" && S.screen === "lesson") renderLesson(); }); } catch (e) {}
 // iPhones only allow speech after a tap, so unlock it on the first one.
 document.addEventListener("click", function unlock() { document.removeEventListener("click", unlock, true); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, true);
 
 // ---------- talk ----------
-function setHeader() { const m = mission(); if (!m) return; $("tTitle").textContent = m.title; $("tRole").textContent = `With ${m.role} · ${m.roleZh}`; }
+function setHeader() {
+  const m = mission(); if (!m) return;
+  $("tTitle").textContent = m.title;
+  $("tRole").innerHTML = `With ${esc(m.role)} · <b>${esc(m.roleZh)}</b>`;
+  $("leave").setAttribute("aria-label", S.kind === "scene" ? "Back to Study" : "Back to Home");
+  renderGoals(false);
+}
+// the scene's three goals tick off as the learner does them; all three gets a small celebration
+function renderGoals(justFinished) {
+  const m = mission(), on = S.kind === "scene" && !!m;
+  $("goals").hidden = !on; if (!on) return;
+  const all = m.goals.every(g => S.goals.includes(g.id));
+  $("goalList").innerHTML = m.goals.map(g => { const d = S.goals.includes(g.id);
+    return `<li class="${d ? "on" : ""}"><span class="ck" aria-hidden="true">${d ? ICON.check : ""}</span>${esc(g.en)}<span class="sr">${d ? ": done" : ": not yet"}</span></li>`; }).join("");
+  const p = $("goalDone"); p.hidden = !all;
+  p.innerHTML = all ? `${svg('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}All three done. Nice work.` : "";
+  p.classList.toggle("pop", !!justFinished);
+}
 function startMission(id) {
-  S.mid = id; S.turns = []; S.swaps = []; S.back = [];
+  S = CONV; S.mid = id; S.turns = []; S.swaps = []; S.back = []; S.done = false;
   setHeader(); $("hint").hidden = true;
   show("talk"); renderLog(); setControls();
   log("start", id);
   aiTurn("open");
 }
+// Pick up where it stopped: same messages and settings, no new opening line, no second "start" log.
+function resumeMission() { setHeader(); $("hint").hidden = true; show("talk"); renderLog(); setControls(); }
+const openMission = id => { S = CONV; const u = unfinished(); u && u.id === id ? resumeMission() : startMission(id); };
+function startScene(id) {
+  S = SCN; Object.assign(SCN, { mid: id, turns: [], swaps: [], back: [], goals: [], done: false, showPy: CONV.showPy, showEn: CONV.showEn, voice: CONV.voice });
+  setHeader(); $("hint").hidden = true;
+  show("talk"); renderLog(); setControls();
+  log("scene_start", id);
+  aiTurn("open");
+}
+const openScene = id => { const u = unfinished(SCN); S = SCN; u && u.id === id ? resumeMission() : startScene(id); };
 const markEnglish = text => esc(text).replace(/[A-Za-z][A-Za-z'’\- ]*[A-Za-z]|[A-Za-z]/g, w => `<mark>${w}</mark>`);
 function renderLog() {
-  const box = $("log");
-  box.innerHTML = S.turns.map((t, i) => {
+  const box = $("log"), m = mission();
+  box.innerHTML = (m ? `<div class="scene"><b>${esc(m.roleZh)}</b>${esc(m.setup)}</div>` : "") + S.turns.map((t, i) => {
     if (t.who === "ai") {
       const peek = t.peek && !(S.showPy && S.showEn);
       return `<div class="msg ai"><div class="line">${esc(mainOf(t.zh, t.py))}</div>
@@ -436,38 +1107,48 @@ function renderLog() {
       const back = (t.sw && t.sw.length) || t.recast || t.fix;
       return `<div class="msg me">${markEnglish(t.text)}</div>` + (back ? `<div class="back">
         ${(t.sw || []).map(swapHTML).join("")}
-        ${t.recast ? `<div class="zl">${esc(mainOf(t.recast, t.rpy))}</div><div class="py">${esc(subOf(t.recast, t.rpy))}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button>` : ""}
+        ${t.recast ? `<div class="rc"><div class="zl">${esc(mainOf(t.recast, t.rpy))}</div><div class="py">${esc(subOf(t.recast, t.rpy))}</div><button class="mini" data-rc="${i}">${ICON.play}Hear it in ${LANG.name}</button></div>` : ""}
         ${t.fix ? `<div class="fix">${esc(t.fix)}</div>` : ""}</div>` : "");
     }
     return `<div class="sys">${esc(t.text)}</div>`;
-  }).join("") + (busy ? `<div class="dots" aria-label="${esc(mission()?.role || "")} is replying"><i></i><i></i><i></i></div>` : "");
+  }).join("") + (busy ? `<div class="dots" role="status" aria-label="${esc(m?.role || "")} is replying"><i></i><i></i><i></i></div>` : "");
   box.scrollTop = box.scrollHeight;
 }
 async function aiTurn(kind, last) {
+  const st = S; // the reply belongs to this conversation or scene, even if the user leaves meanwhile
   busy = true; renderLog(); setControls();
   try {
     const r = await ask(kind, last);
-    const me = S.turns[S.turns.length - 1];
+    const me = st.turns[st.turns.length - 1];
+    let justFinished = false;
     if (kind === "reply" && me && me.who === "me") {
       me.recast = String(r.recast || ""); me.rpy = String(r.recast_pinyin || ""); me.fix = String(r.fix || ""); me.sw = [];
       for (const s of (Array.isArray(r.swaps) ? r.swaps : [])) {
         if (!s || !s.zh || !s.en) continue;
         const sw = { en: String(s.en), zh: String(s.zh), py: String(s.pinyin || "") };
         me.sw.push(sw);
-        if (!S.swaps.some(x => x.zh === sw.zh)) S.swaps.push(sw);
+        if (!st.swaps.some(x => x.zh === sw.zh)) st.swaps.push(sw);
       }
       const due = dueWords();
-      for (const z of (Array.isArray(r.used_review) ? r.used_review : [])) if (z && !S.back.includes(String(z)) && due.some(w => w.zh === z)) S.back.push(String(z));
-      for (const w of due) if (me.text.includes(w.zh) && !S.back.includes(w.zh)) S.back.push(w.zh);
+      for (const z of (Array.isArray(r.used_review) ? r.used_review : [])) if (z && !st.back.includes(String(z)) && due.some(w => w.zh === z)) st.back.push(String(z));
+      for (const w of due) if (me.text.includes(w.zh) && !st.back.includes(w.zh)) st.back.push(w.zh);
+      // scenes: only goal ids this scene really has count
+      const sc = st.kind === "scene" && missionOf(st);
+      if (sc && Array.isArray(r.goals_done)) {
+        const before = st.goals.length;
+        for (const g of r.goals_done) if (typeof g === "string" && sc.goals.some(x => x.id === g) && !st.goals.includes(g)) st.goals.push(g);
+        justFinished = before < sc.goals.length && st.goals.length === sc.goals.length;
+      }
     }
     const t = { who: "ai", zh: String(r.reply || "…"), py: String(r.pinyin || ""), en: String(r.english || "") };
-    S.turns.push(t);
-    busy = false; renderLog(); setControls(); saveLive();
-    say(t.zh, false, mission()?.role);
+    st.turns.push(t);
+    busy = false; saveState(st);
+    if (st === S) { renderLog(); setControls(); renderGoals(justFinished); say(t.zh, false, missionOf(st)?.role); }
   } catch (e) {
     busy = false;
-    S.turns.push({ who: "sys", text: errText(e) });
-    renderLog(); setControls(); saveLive();
+    st.turns.push({ who: "sys", text: errText(e) });
+    saveState(st);
+    if (st === S) { renderLog(); setControls(); }
   }
 }
 function send(text) {
@@ -478,9 +1159,18 @@ function send(text) {
   aiTurn("reply", text);
 }
 function setControls() {
-  const spoke = S.turns.some(t => t.who === "me");
-  $("send").disabled = busy; $("hintBtn").disabled = busy || !S.turns.some(t => t.who === "ai"); $("mic").disabled = busy;
-  $("end").textContent = spoke ? "See my words" : "End";
+  const spoke = S.turns.some(t => t.who === "me"), noHint = busy || !S.turns.some(t => t.who === "ai");
+  $("send").disabled = busy; $("hintBtn").disabled = $("hintBtn2").disabled = noHint; $("mic").disabled = busy || sttBusy;
+  $("end").textContent = spoke ? "Done" : "End";
+  $("end").setAttribute("aria-label", spoke ? "Finish and see my words" : "End conversation");
+  micStatus();
+}
+// idle, listening or thinking (waiting on a reply or on speech-to-text)
+let sttBusy = false;
+function micStatus() {
+  const wait = !listening && (busy || sttBusy);
+  $("mic").classList.toggle("wait", wait);
+  $("micState").textContent = listening ? "Listening… tap to send" : wait ? "Thinking…" : "Tap to talk";
 }
 async function getHint() {
   if (busy) return;
@@ -494,16 +1184,34 @@ async function getHint() {
     keep();
   } catch (e) { h.textContent = errText(e); }
 }
+// mic first; typing one tap away
+let typing = false, micOff = false;
+function setTyping(on, focus) {
+  typing = on || micOff;
+  $("micRow").hidden = typing; $("typing").hidden = !typing; $("toMic").hidden = micOff;
+  if (typing && focus) $("draft").focus();
+}
+function noMic() { micOff = true; $("mic").hidden = true; setTyping(true); }
+// keep the dock above the on-screen keyboard: size the conversation to the visible part of the screen
+const VV = window.visualViewport;
+function fitViewport() {
+  if (!VV) return;
+  const r = document.documentElement.style;
+  r.setProperty("--vvh", VV.height + "px"); r.setProperty("--vvt", VV.offsetTop + "px");
+  document.documentElement.classList.toggle("kb", innerHeight - VV.height > 120);
+  if (!$("talk").hidden) $("log").scrollTop = $("log").scrollHeight;
+}
+if (VV) { VV.addEventListener("resize", fitViewport); VV.addEventListener("scroll", fitViewport); fitViewport(); }
 
 // ---------- voice in (the browser's own speech recognition) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false;
 const CAN_RECORD = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
 const USE_SERVER_STT = !!LANG.serverSTT && CAN_RECORD;
-if (!SR && !USE_SERVER_STT) $("mic").hidden = true;
-function micUI(on) { listening = on; $("mic").classList.toggle("on", on); $("mic").setAttribute("aria-label", on ? "Stop and send" : "Talk"); $("draft").placeholder = on ? "Listening… tap the mic when you're done" : "Tap the mic, or type. English is fine"; }
+if (!SR && !USE_SERVER_STT) noMic();
+function micUI(on) { listening = on; $("mic").classList.toggle("on", on); $("mic").setAttribute("aria-label", on ? "Stop and send" : "Talk"); micStatus(); }
 function noVoice(msg) {
-  $("mic").hidden = true;
+  noMic();
   S.turns.push({ who: "sys", text: msg || "Voice isn't working here. Open Heritage in Safari or Chrome and allow the microphone, or type for now." });
   renderLog();
 }
@@ -536,14 +1244,15 @@ async function serverMicClick() {
     const r = stopRecording(); micUI(false);
     const { b64, seconds } = wavB64(r.chunks, r.rate);
     if (seconds < 0.4) { $("live").textContent = ""; return; }
-    $("live").textContent = "Turning your voice into text…"; $("mic").disabled = true;
+    $("live").textContent = "Turning your voice into text…"; sttBusy = true; setControls();
     try {
       const out = await api({ kind: "stt", lang: LANG.id, audio: b64, mime: "audio/wav" });
       $("live").textContent = "";
+      sttBusy = false;
       const t = (out && out.text || "").trim();
       if (t) send(t); else { S.turns.push({ who: "sys", text: "Heritage didn't catch that. Try again a little closer to the phone, or type." }); renderLog(); }
     } catch (e) { $("live").textContent = ""; S.turns.push({ who: "sys", text: errText(e) }); renderLog(); }
-    finally { $("mic").disabled = busy; }
+    finally { sttBusy = false; setControls(); }
     return;
   }
   let stream;
@@ -559,7 +1268,7 @@ async function serverMicClick() {
   proc.onaudioprocess = ev => { if (recState) chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
   src.connect(proc); proc.connect(ctx.destination);
   recState = { stream, ctx, src, proc, chunks, rate: ctx.sampleRate, timer: setTimeout(() => { if (recState) serverMicClick(); }, 45000) };
-  micUI(true); $("live").textContent = "Listening… tap the mic again when you're done";
+  micUI(true); $("live").textContent = "";
 }
 
 function micClick() {
@@ -590,8 +1299,11 @@ function langShare() {
 }
 function finish() {
   stopSay(); if (listening && rec) { const r = rec; rec = null; micUI(false); try { r.abort(); } catch (e) {} }
+  if (recState) { stopRecording(); micUI(false); }
   const spoke = S.turns.filter(t => t.who === "me").length;
-  if (!spoke) { show("home"); return; }
+  S.done = true;
+  const scene = S.kind === "scene";
+  if (!spoke) { show(scene ? "study" : "home"); return; }
   const pct = langShare(), today = dayKey(new Date());
   let fresh = 0;
   for (const s of S.swaps) {
@@ -601,20 +1313,34 @@ function finish() {
     if (i >= 0) WORDS[i] = w; else WORDS.push(w);
   }
   for (const z of S.back) { const w = WORDS.find(x => x.zh === z); if (w) { w.said = true; w.saidOn = today; } }
-  log("done", `${S.mid} | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
-  SESS.push({ id: "s" + Date.now(), at: Date.now(), day: today, mission: S.mid, turns: spoke, share: pct, swaps: S.swaps.length, back: S.back.length });
-  LS.set(LANG.keys + "words", WORDS); LS.set(LANG.keys + "sess", SESS);
-
   const m = mission();
-  $("wTitle").textContent = pct >= 85 ? `That was almost all ${LANG.name}.` : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
+  if (scene) {
+    // scenes don't count as conversations: their own record and their own log event
+    SCENE_LOG.push({ id: "c" + Date.now(), at: Date.now(), day: today, scene: S.mid, goals: S.goals.length, turns: spoke });
+    LS.set(LANG.keys + "scenes", SCENE_LOG);
+    log("scene_done", `${S.mid} | ${S.goals.length} of ${m.goals.length} goals | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words`);
+    LS.set(LANG.keys + "words", WORDS);
+  } else {
+    log("done", `${S.mid} | ${spoke} turns | ${pct}% ${LANG.name} | ${S.swaps.length} new words | ${S.back.length} brought back | day ${new Set([...SESS.map(s => s.day), today]).size}`);
+    SESS.push({ id: "s" + Date.now(), at: Date.now(), day: today, mission: S.mid, turns: spoke, share: pct, swaps: S.swaps.length, back: S.back.length });
+    LS.set(LANG.keys + "words", WORDS); LS.set(LANG.keys + "sess", SESS);
+  }
+  saveLive();
+
+  const goalsDone = scene ? S.goals.length : 0;
+  $("wTitle").textContent = scene
+    ? (goalsDone === m.goals.length ? "Scene complete. All three done." : goalsDone ? `You got ${goalsDone} of ${m.goals.length} goals.` : "Good start. Every try counts.")
+    : pct >= 85 ? `That was almost all ${LANG.name}.` : spoke >= 4 ? "Nice. That was a real conversation." : "Good start. Every conversation counts.";
+  $("home2").textContent = scene ? "Back to Study" : "Pick another conversation";
+  $("again").textContent = scene ? "Do this scene again" : "Do this one again";
   $("wSub").textContent = `${m.title}: you spoke ${spoke} time${spoke === 1 ? "" : "s"}${fresh ? ` and picked up ${fresh} new word${fresh === 1 ? "" : "s"}` : ""}.`;
   $("wShare").textContent = `About ${pct}% ${LANG.name}`;
   $("wBar").style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { $("wBar").style.width = pct + "%"; }));
   $("wSwapsH").textContent = S.swaps.length ? `Your English words, in ${LANG.name}` : "You didn't need any English this time";
   $("wSwapsSub").hidden = !S.swaps.length;
-  $("wSwaps").innerHTML = S.swaps.map((s, i) => `<li><div class="t"><div class="from">You said <s>${esc(s.en)}</s></div><div class="zl">${esc(mainOf(s.zh, s.py))}</div><div class="py">${esc(subOf(s.zh, s.py))}</div></div><button class="mini" data-ws="${i}">${ICON.play}Hear it</button></li>`).join("");
+  $("wSwaps").innerHTML = S.swaps.map((s, i) => `<li class="wcard"><div class="t"><span class="from">You said <s>${esc(s.en)}</s></span><span class="zl">${esc(mainOf(s.zh, s.py))}</span><span class="py">${esc(subOf(s.zh, s.py))}</span></div><button class="play" data-ws="${i}" aria-label="Hear ${esc(mainOf(s.zh, s.py))}">${ICON.play}</button></li>`).join("");
   $("wBackH").hidden = !S.back.length;
-  $("wBack").innerHTML = S.back.map(z => { const w = WORDS.find(x => x.zh === z) || { zh: z, py: "", en: "" }; return `<li><div class="t"><div class="zl">${esc(mainOf(w.zh, w.py))}</div><div class="py">${esc(subOf(w.zh, w.py))} · ${esc(w.en)}</div><div class="ok">You said this one yourself</div></div></li>`; }).join("");
+  $("wBack").innerHTML = S.back.map(z => { const w = WORDS.find(x => x.zh === z) || { zh: z, py: "", en: "" }; return `<li class="wcard"><div class="t"><span class="zl">${esc(mainOf(w.zh, w.py))}</span><span class="py">${esc(subOf(w.zh, w.py))}${w.en ? ` · ${esc(w.en)}` : ""}</span><span class="ok">${ICON.check}You said this one yourself</span></div></li>`; }).join("");
   show("wrap");
 }
 
@@ -635,7 +1361,15 @@ $("gateForm").addEventListener("submit", async e => {
 });
 
 // ---------- events ----------
-$("topics").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) startMission(b.dataset.m); });
+$("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"), t = b && TABS.find(x => x.id === b.dataset.tab);
+  if (!t) return; if (t.go) t.go(); else if (t.id !== S.screen) show(t.id);
+});
+$("home").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) openMission(b.dataset.m); });
+$("words").addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) { const w = WORDS.find(x => x.id === b.dataset.say); if (w) sayWord(w.zh); } });
+$("practice").addEventListener("click", startCards);
+$("vocabGo").addEventListener("click", () => openMission(nextConversation().id));
+$("cardsX").addEventListener("click", () => { FC = null; show("words"); });
 $("log").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.say) say(S.turns[+b.dataset.say].zh, true, mission()?.role);
@@ -644,34 +1378,45 @@ $("log").addEventListener("click", e => {
 });
 $("wSwaps").addEventListener("click", e => { const b = e.target.closest("[data-ws]"); if (b) say(S.swaps[+b.dataset.ws].zh, true); });
 $("form").addEventListener("submit", e => { e.preventDefault(); send($("draft").value); });
+$("draft").addEventListener("focus", () => setTimeout(() => { $("log").scrollTop = $("log").scrollHeight; }, 300));
 $("mic").addEventListener("click", micClick);
 $("hintBtn").addEventListener("click", getHint);
+$("hintBtn2").addEventListener("click", getHint);
+$("typeBtn").addEventListener("click", () => setTyping(true, true));
+$("toMic").addEventListener("click", () => { $("draft").blur(); setTyping(false); });
 $("end").addEventListener("click", finish);
-$("leave").addEventListener("click", () => { stopSay(); show("home"); });
-$("again").addEventListener("click", () => startMission(S.mid));
-$("home2").addEventListener("click", () => show("home"));
+$("leave").addEventListener("click", () => { stopSay(); show(S.kind === "scene" ? "study" : "home"); });
+$("again").addEventListener("click", () => S.kind === "scene" ? startScene(S.mid) : startMission(S.mid));
+$("home2").addEventListener("click", () => show(S.kind === "scene" ? "study" : "home"));
+$("sceneList").addEventListener("click", e => { const b = e.target.closest("[data-scene]"); if (b) openScene(b.dataset.scene); });
+$("opts").addEventListener("click", () => $("sheet").showModal());
+$("sheetDone").addEventListener("click", () => $("sheet").close());
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) $("sheet").close(); });
 for (const [id, key] of [["tPy", "showPy"], ["tEn", "showEn"], ["tVoice", "voice"]]) {
-  $(id).setAttribute("aria-pressed", S[key]);
-  $(id).addEventListener("click", () => { S[key] = !S[key]; $(id).setAttribute("aria-pressed", S[key]); if (key === "voice" && !S.voice) stopSay(); renderLog(); saveLive(); });
+  $(id).setAttribute("aria-checked", !!S[key]);
+  $(id).addEventListener("click", () => { const v = !S[key]; for (const st of [CONV, SCN]) { st[key] = v; saveState(st); } $(id).setAttribute("aria-checked", v); if (key === "voice" && !v) stopSay(); renderLog(); });
 }
 
 // ---------- language text ----------
 if (LANG.id === "te") {
   document.body.dataset.lang = "te";
   $("langPill").textContent = "Telugu";
-  $("gateH").textContent = $("heroH").textContent = "Talk to your family in Telugu.";
-  $("heroP").textContent = "You understand more than you can say. Pick a real conversation and speak out loud. When a word won't come, say it in English. Heritage hands it back to you in Telugu.";
+  $("gateH").textContent = "Talk to your family in Telugu.";
   $("demoB").innerHTML = 'అమ్మా, రేపు exam ఉంది, I\'m <mark>so nervous</mark>.';
   $("demoS").innerHTML = '<s>so nervous</s>' + ICON.arrow + '<b>చాలా భయంగా ఉంది</b><span>chaala bhayanga undi</span>';
-  $("tPy").textContent = "Telugu script";
+  $("tPyL").textContent = "Telugu script";
+  $("tPyS").textContent = "Show each reply in Telugu letters too";
   $("wSwapsH").textContent = "Your English words, in Telugu";
 }
 
 // ---------- start ----------
+setTyping(micOff);
 if (!ME) show("gate");
 else {
   log("open");
-  if (S.screen === "talk" && mission() && S.turns.length) { setHeader(); show("talk"); renderLog(); setControls(); }
+  if (SCN.screen === "talk" && unfinished(SCN)) { S = SCN; resumeMission(); }
+  else if (S.screen === "talk" && unfinished()) resumeMission();
+  else if (S.screen === "lesson" && RUN) { show("lesson"); renderLesson(); }
   else show("home");
 }
 }

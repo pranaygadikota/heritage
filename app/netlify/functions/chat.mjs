@@ -26,6 +26,13 @@ const LANGS = {
       order: { role: "Server", native: "服务员", setup: "At a Chinese restaurant, you order for your parents without using English." },
       phone: { role: "Grandpa", native: "爷爷", setup: "He can't find the photos you sent on WeChat and wants you to walk him through it." },
       cny: { role: "Mom", native: "妈妈", setup: "Decide who is coming, what to cook, and what you'll bring or help with." }
+    },
+    // Scenes: short role-plays with three goals (Study tab). Goal ids must match public/index.html.
+    scenes: {
+      boba: { role: "the cashier at a boba tea shop", native: "店员", setup: "The learner walks up to the counter to order a drink.",
+        goals: [{ id: "greet", desc: "greet the cashier" }, { id: "order", desc: "order a drink" }, { id: "sweet", desc: "say how sweet they want it (for example half sugar)" }] },
+      fruit: { role: "the owner of a fruit stall at an outdoor market", native: "老板", setup: "The learner stops at the stall to buy some fruit.",
+        goals: [{ id: "ask", desc: "ask for a fruit they want" }, { id: "price", desc: "ask how much it costs" }, { id: "thanks", desc: "say thank you or goodbye" }] }
     }
   },
   te: {
@@ -46,6 +53,12 @@ const LANGS = {
       pappu: { role: "Amma (mom)", native: "అమ్మ", setup: "You're cooking alone at college and call her to walk you through making pappu, step by step." },
       thatha: { role: "Thatha (grandpa)", native: "తాతయ్య", setup: "He can't find the photos you sent on WhatsApp and wants you to walk him through it." },
       sankranti: { role: "Amma (mom)", native: "అమ్మ", setup: "Plan Sankranti at home: who is coming, what to cook, and whether you'll help with the muggulu." }
+    },
+    scenes: {
+      tiffin: { role: "the man at the counter of a busy tiffin center, whom customers call Anna", native: "అన్న", setup: "The learner comes in for breakfast.",
+        goals: [{ id: "greet", desc: "greet him" }, { id: "order", desc: "order a tiffin, such as idli, dosa or vada" }, { id: "price", desc: "ask how much it is" }] },
+      veggies: { role: "a vegetable seller at a market, an aunty", native: "ఆంటీ", setup: "The learner is buying vegetables for the week.",
+        goals: [{ id: "ask", desc: "ask for a vegetable they want" }, { id: "price", desc: "ask the price" }, { id: "bargain", desc: "ask for a better price" }] }
     }
   }
 };
@@ -68,17 +81,35 @@ function system(L, m, review) {
   ].filter(Boolean).join("\n");
 }
 
+// Scenes: the learner gets something done (order, buy, bargain) instead of talking with family.
+function sceneSystem(L, sc, review) {
+  return [
+    `You are the other person in a short role-play inside Heritage, an app for heritage speakers: people who grew up hearing ${L.name} at home, understand a lot of it, but freeze or switch to English when they try to speak.`,
+    `Play ${sc.role} (${sc.native}). Situation: ${sc.setup}`,
+    `The learner has three goals: ${sc.goals.map(g => `"${g.id}": ${g.desc}`).join("; ")}. Let them lead. Make each goal easy to reach in a natural way, for example by asking what they would like, but never do a goal for them.`,
+    `How to talk: friendly, casual, everyday spoken ${L.name}, the way people really talk in a place like this. Use ${L.script}. Keep each reply to 1 or 2 short sentences. Never reply in English sentences.`,
+    L.loanwords,
+    `The learner may mix in English words or whole English sentences. That is expected and good. Understand them and keep going naturally. Do not lecture or correct inside your reply.`,
+    `Their words come from ${L.name} speech recognition, so English words may appear as English, or as odd ${L.name} spellings that sound like the English word. Read them charitably and guess the meaning.`,
+    `Review words the learner is working on (work one into your reply when it fits naturally, never quiz them): ${review.length ? review.join(", ") : "none"}`,
+    L.readsRoman ? `Most learners can't read ${L.script}. In the fix tip, and anywhere else you quote ${L.name} inside English, write the ${L.name} in ${L.roman}, never in ${L.script}.` : "",
+    `A goal counts as done once the learner has clearly done it, in ${L.name} or mixed with English. When all three are done, wrap up the scene naturally in one more line.`,
+    `Always answer with only one JSON object and nothing else: no markdown, no code fences.`
+  ].filter(Boolean).join("\n");
+}
+const sceneSchema = (L, sc) => schema(L).replace(/}$/, `,"goals_done":["ids of every goal the learner has done so far in this scene, from: ${sc.goals.map(g => g.id).join(", ")}"]}`);
+
 function schema(L) {
   return `{"reply":"your next line in ${L.name}","pinyin":"the reply in ${L.roman}","english":"English meaning of reply","recast":"the learner's whole last message said naturally in ${L.name}, or empty string if it was already natural ${L.name}","recast_pinyin":"the recast in ${L.roman}","swaps":[{"en":"English word or phrase the learner used","zh":"how to say it in ${L.name}","pinyin":"that in ${L.roman}"}],"fix":"one short friendly English tip only if they made a real mistake in ${L.name}, else empty string","used_review":["review words the learner themselves said in ${L.name} in their last message"]}`;
 }
 
-function userPrompt(L, kind, m, turns, last) {
+function userPrompt(L, kind, m, turns, last, sch = schema(L)) {
   const log = turns.map(t => (t.who === "ai" ? `${m.role}: ` : "Learner: ") + t.text).join("\n") || "(nothing yet)";
   if (kind === "hint") return `Conversation so far:\n${log}\n\nTask: the learner is stuck. Suggest one thing they could say next. JSON shape: {"idea":"short English description of what to say","zh":"the sentence in ${L.name}, simple and natural","pinyin":"that in ${L.roman}"}`;
   const task = kind === "open"
     ? "Task: start the conversation with your first line, in character. recast, fix, swaps and used_review are empty."
     : `The learner just said: """${last}"""\nTask: respond in character. List in swaps every English word or phrase they used that a native speaker would normally say in ${L.name} (skip names, brands and everyday loanwords). If there are none, swaps is [].`;
-  return `Conversation so far:\n${log}\n\n${task}\n\nJSON shape:\n${schema(L)}`;
+  return `Conversation so far:\n${log}\n\n${task}\n\nJSON shape:\n${sch}`;
 }
 
 function parse(text) {
@@ -127,7 +158,8 @@ export default async (req) => {
 
   const L = LANGS[b.lang] || LANGS.zh;
   const kind = ["open", "reply", "hint"].includes(b.kind) ? b.kind : null;
-  const m = L.missions[b.mid];
+  const sc = L.scenes && Object.hasOwn(L.scenes, b.mid) ? L.scenes[b.mid] : null;
+  const m = L.missions[b.mid] || sc;
   if (!kind || !m) return json({ error: "bad_request" }, 400);
   const turns = (Array.isArray(b.turns) ? b.turns : []).slice(-24).map(t => ({ who: t && t.who === "ai" ? "ai" : "me", text: clip(t && t.text, 400) }));
   const review = (Array.isArray(b.review) ? b.review : []).slice(0, 6).map(r => clip(r, 40));
@@ -152,7 +184,7 @@ export default async (req) => {
     r = await fetch(`${base}/v1/messages`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "authorization": `Bearer ${key}`, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: L.maxTokens || 1200, system: system(L, m, review), messages: [{ role: "user", content: userPrompt(L, kind, m, turns, last) }] })
+      body: JSON.stringify({ model: MODEL, max_tokens: L.maxTokens || 1200, system: sc ? sceneSystem(L, sc, review) : system(L, m, review), messages: [{ role: "user", content: userPrompt(L, kind, m, turns, last, sc ? sceneSchema(L, sc) : undefined) }] })
     });
   } catch { return json({ error: "ai_failed" }, 502); }
   if (r.status === 429) return json({ error: "rate_limited" }, 429);
@@ -161,6 +193,7 @@ export default async (req) => {
   const text = (data.content || []).map(c => c.text || "").join("");
   const out = parse(text);
   if (!out) { console.log("bad_json", b.lang, data.stop_reason, clip(text, 300)); return json({ error: "bad_json" }, 502); }
+  if (sc) out.goals_done = Array.isArray(out.goals_done) ? [...new Set(out.goals_done.filter(g => sc.goals.some(x => x.id === g)))] : [];
   return json({ ok: true, data: out });
 };
 
