@@ -199,7 +199,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 
 <!-- TAB PAGES: shared layout for Study, Vocab and Profile -->
 <style>
-.page{padding:calc(var(--safe-t) + var(--s5)) var(--pad) 0}
+.page{padding-top:calc(var(--safe-t) + var(--s5));padding-left:var(--pad);padding-right:var(--pad)} /* bottom padding comes from .tabbed */
 .page>header h1{font-size:var(--t-xxl);font-weight:800}
 .page>header p{color:var(--mute);font-size:var(--t-m);margin-top:2px}
 .page h2{font-size:var(--t-l);font-weight:800;margin-top:var(--s6);display:flex;align-items:baseline;gap:var(--s2)}
@@ -216,7 +216,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 .day.on i svg{visibility:visible}
 .day.today{color:var(--ink);font-weight:800}
 .day.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand-ink)}
-.page>header.me{display:flex;align-items:center;gap:var(--s4)}
+.page>header.who{display:flex;align-items:center;gap:var(--s4)}
 .av{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--marigold);color:#3a1a00;font-size:26px;font-weight:800}
 .stats{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .stats li{display:grid;align-content:start;gap:2px;padding:var(--s4)}
@@ -347,7 +347,7 @@ mark{background:var(--gold-tint);color:var(--gold-ink);border-radius:5px;padding
 
 <!-- PROFILE -->
 <main id="profile" class="scr tabbed page" hidden aria-labelledby="profH">
-  <header class="me"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div></header>
+  <header class="who"><span class="av" id="profAv" aria-hidden="true"></span><div><h1 id="profH">Profile</h1><p id="profLang"></p></div></header>
   <section class="card prog" aria-label="Your last 7 days">
     <h3>Your last 7 days <small id="weekN"></small></h3>
     <div class="days" id="days"></div>
@@ -1071,7 +1071,7 @@ function renderGoals(justFinished) {
   $("goalList").innerHTML = m.goals.map(g => { const d = S.goals.includes(g.id);
     return `<li class="${d ? "on" : ""}"><span class="ck" aria-hidden="true">${d ? ICON.check : ""}</span>${esc(g.en)}<span class="sr">${d ? ": done" : ": not yet"}</span></li>`; }).join("");
   const p = $("goalDone"); p.hidden = !all;
-  p.innerHTML = all ? `${svg('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}All three done in ${LANG.name}. Tap Done to see your words.` : "";
+  p.innerHTML = all ? `${svg('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')}All three done. Nice work.` : "";
   p.classList.toggle("pop", !!justFinished);
 }
 function startMission(id) {
@@ -1088,6 +1088,7 @@ function startScene(id) {
   S = SCN; Object.assign(SCN, { mid: id, turns: [], swaps: [], back: [], goals: [], done: false, showPy: CONV.showPy, showEn: CONV.showEn, voice: CONV.voice });
   setHeader(); $("hint").hidden = true;
   show("talk"); renderLog(); setControls();
+  log("scene_start", id);
   aiTurn("open");
 }
 const openScene = id => { const u = unfinished(SCN); S = SCN; u && u.id === id ? resumeMission() : startScene(id); };
