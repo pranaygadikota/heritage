@@ -115,8 +115,9 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .gate-in>p{color:var(--mute);font-size:var(--t-m);margin:var(--s3) auto var(--s6);max-width:30ch}
 #gateForm{display:grid;gap:var(--s3);text-align:left}
 .field{display:grid;gap:6px;font-size:var(--t-s);font-weight:700;color:var(--mute)}
-.field input{min-height:52px;border-radius:var(--r-m);border:1px solid var(--track-line);padding:0 var(--s4);font:var(--t-b) "Plus Jakarta Sans",sans-serif;background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);transition:border-color var(--fast)}
-.field input:focus{outline:none;border-color:var(--brand-ink);box-shadow:0 0 0 3px var(--brand-tint)}
+.field :is(input,textarea){min-height:52px;border-radius:var(--r-m);border:1px solid var(--track-line);padding:0 var(--s4);font:var(--t-b) "Plus Jakarta Sans",sans-serif;background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);transition:border-color var(--fast)}
+.field textarea{min-height:128px;padding:var(--s3) var(--s4);resize:vertical;line-height:1.45}
+.field :is(input,textarea):focus{outline:none;border-color:var(--brand-ink);box-shadow:0 0 0 3px var(--brand-tint)}
 #gGo{margin-top:var(--s2)}
 #gateMsg{min-height:22px;font-size:var(--t-s);color:var(--brand-ink);text-align:center}
 </style>
@@ -539,6 +540,13 @@ dialog.sheet::backdrop{background:rgb(20 10 8/.4)}
 .sheet .vlist{background:var(--surface2);box-shadow:none;margin-top:var(--s2)}
 .formmsg{min-height:20px;margin-top:var(--s2);font-size:var(--t-s);color:var(--brand-ink)}
 .sheet .two .btn{margin-top:var(--s3)}
+.fbmeta{display:flex;align-items:flex-start;gap:var(--s3)}
+.fbmeta .formmsg{flex:1}
+.fbmeta span{flex:none;margin-top:var(--s2);font-size:var(--t-xs);color:var(--mute);font-weight:600}
+.fbmeta+.btn{margin-top:var(--s3)}
+.formmsg.ok{color:var(--ok)}
+.linkbtn{display:block;margin:var(--s2) auto 0;min-height:44px;padding:0 var(--s3);border:0;background:none;color:var(--mute);font-size:var(--t-s);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:active{color:var(--ink)}
 .srow .own{font-family:var(--zh);font-weight:500;color:var(--mute);margin-left:6px}
 .sw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:60px;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 .sw span{flex:1;display:grid}
@@ -607,6 +615,14 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
   </form>
 </dialog>
 
+<dialog class="sheet" id="fbSheet" aria-labelledby="fbSheetH">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shd"><h2 id="fbSheetH">Send feedback</h2><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="field" for="fbIn">What's working? What's not?<textarea id="fbIn" maxlength="500" rows="5" aria-describedby="fbCount"></textarea></label>
+  <div class="fbmeta"><p class="formmsg" id="fbMsg" role="status"></p><span id="fbCount">0 of 500</span></div>
+  <button class="btn main wide" id="fbSend" disabled>Send</button>
+</dialog>
+
 <!-- WRAP-UP -->
 <style>
 #wrap{padding-top:calc(var(--safe-t) + var(--s7));padding-left:var(--pad);padding-right:var(--pad)}
@@ -653,6 +669,7 @@ body[data-lang=te] .sw[aria-checked=true] i{background:light-dark(var(--brand),#
     <button class="btn main wide" id="home2">Pick another conversation</button>
     <button class="btn ghost wide" id="again">Do this one again</button>
   </div>
+  <button class="linkbtn" id="wFb" aria-haspopup="dialog">Tell us what you think</button>
 </main>
 
 <!-- TAB BAR -->
@@ -1066,6 +1083,26 @@ function renderVoiceSetting() {
   note.textContent = `This phone doesn't have a ${LANG.name} voice`;
 }
 $("setVoice").addEventListener("click", () => setVoice(!CONV.voice));
+
+// ---------- feedback: sent through the usage log as a "feedback" event ----------
+// log() can't tell whether it arrived, and does nothing outside the live and preview sites. An unsent draft is kept.
+const FB_MAX = 500;
+function renderFb() {
+  const v = $("fbIn").value;
+  $("fbCount").textContent = `${v.length} of ${FB_MAX}`;
+  $("fbSend").disabled = !v.trim();
+}
+function openFb() { $("fbIn").value = LS.get("h_fbdraft", ""); $("fbMsg").textContent = ""; $("fbMsg").className = "formmsg"; renderFb(); openSheet("fbSheet"); $("fbIn").focus(); }
+$("fbIn").addEventListener("input", () => { LS.set("h_fbdraft", $("fbIn").value); $("fbMsg").textContent = ""; renderFb(); });
+$("fbSend").addEventListener("click", () => {
+  const text = $("fbIn").value.trim().slice(0, FB_MAX); if (!text) return;
+  if (navigator.onLine === false) { $("fbMsg").className = "formmsg"; $("fbMsg").textContent = "You look offline. Try again when you're connected."; return; }
+  log("feedback", text);
+  $("fbIn").value = ""; try { localStorage.removeItem("h_fbdraft"); } catch (e) {}
+  renderFb(); $("fbMsg").className = "formmsg ok"; $("fbMsg").textContent = "Thanks. We read every one.";
+});
+$("setFb").addEventListener("click", openFb);
+$("wFb").addEventListener("click", openFb);
 
 // ---------- settings ----------
 const THEMES = ["auto", "light", "dark"];
